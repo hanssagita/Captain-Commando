@@ -53,3 +53,4 @@
 ## Related decisions
 - [[003-blender-scripts-are-asset-source]]
 - [[007-maker-checker-and-gates]]
+- The asset gate report (`blender/validate_asset.py`) carries `"schema": "oni-asset-gate/1"` (renamed with the project name; nothing parses it).

@@ -136,7 +136,7 @@ def main():
         return 0
     results = evaluate(spec, measured)
     passed = all(r["ok"] for r in results)
-    report = {"schema": "cc-asset-gate/1", "id": spec["id"], "glb": spec["glb"], "passed": passed,
+    report = {"schema": "oni-asset-gate/1", "id": spec["id"], "glb": spec["glb"], "passed": passed,
               "measured": measured, "checks": results}
     for r in results:
         print(f"[{'PASS' if r['ok'] else 'FAIL'}] {spec['id']}.{r['check']}: actual={r['actual']} expected={r['expected']}")
