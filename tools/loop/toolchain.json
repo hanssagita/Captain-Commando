@@ -1,0 +1,57 @@
+{
+  "$comment": "Machine + loop configuration for tools/loop. Override tool paths with env vars CC_GODOT, CC_BLENDER, CC_NODE.",
+  "godot": {
+    "path": "C:/Users/hans/AppData/Local/Programs/Godot/godot.exe",
+    "version_prefix": "4.8"
+  },
+  "blender": {
+    "path": "C:/Program Files/Blender Foundation/Blender 5.3/blender.exe"
+  },
+  "node": "node",
+  "python_venv": "tools/loop/.venv/Scripts/python.exe",
+  "web": {
+    "host": "127.0.0.1",
+    "port": 8060,
+    "channel": "msedge",
+    "plans": ["smoke.json", "touch.json"],
+    "debug_dir": "build/web-debug",
+    "release_dir": "build/web",
+    "max_pck_mb": 25,
+    "max_total_mb": 60
+  },
+  "smoke_frames": 300,
+  "log_error_patterns": ["SCRIPT ERROR", "ERROR:", "Parse Error", "USER ERROR"],
+  "log_ignore": ["resources still in use at exit"],
+  "diff_exclude": [
+    "*.glb", "*.png", "*.jpg", "*.blend", "*.import", "*.uid",
+    ".ai-context/*", "docs/*", "*.md", "tools/loop/web/package-lock.json"
+  ],
+  "loops": {
+    "L1": {"name": "gameplay", "tier": "code", "budget": 150, "max_iterations": 4,
+           "paths": ["scripts/", "scenes/", "tests/unit/", "project.godot"]},
+    "L2": {"name": "asset", "tier": "asset", "budget": 200, "max_iterations": 4,
+           "paths": ["blender/", "assets/", "tests/asset/"]},
+    "L3": {"name": "web", "tier": "web", "budget": 50, "max_iterations": 3,
+           "paths": ["export_presets.cfg", "project.godot", "tools/loop/web/plans/"]},
+    "L4": {"name": "integration", "tier": "full", "budget": 150, "max_iterations": 4,
+           "paths": ["scenes/", "scripts/", "tests/", "assets/specs/", "tools/loop/web/plans/"]},
+    "LH": {"name": "harness", "tier": "harness", "budget": 250, "max_iterations": 4,
+           "paths": ["tools/loop/", "tests/framework/", "tests/tools/", "tests/run_tests.gd", ".claude/", "AGENTS.md", "LOOP.md"]}
+  },
+  "feature_notes": {
+    "scripts/hero.gd": "hero-combat.md",
+    "scenes/hero_asahi.tscn": "hero-combat.md",
+    "scripts/training_dummy.gd": "training-dummy.md",
+    "scenes/training_dummy.tscn": "training-dummy.md",
+    "scenes/enemy_oni.tscn": "training-dummy.md",
+    "scripts/touch_controls.gd": "touch-controls.md",
+    "scripts/follow_camera.gd": "camera.md",
+    "scripts/debug/": "loop-harness.md",
+    "blender/": "character-pipeline.md",
+    "assets/": "character-pipeline.md",
+    "export_presets.cfg": "web-export.md",
+    "tools/loop/": "loop-harness.md",
+    "tests/framework/": "loop-harness.md",
+    "tests/run_tests.gd": "loop-harness.md"
+  }
+}

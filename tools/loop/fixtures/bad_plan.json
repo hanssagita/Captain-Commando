@@ -1,0 +1,1 @@
+{"steps": [{"teleport": "Hero"}], "note": "Harness self-test fixture: playtest.mjs MUST exit 2 on unknown steps."}

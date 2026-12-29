@@ -1,0 +1,11 @@
+{
+  "name": "captain-commando-loop-web",
+  "private": true,
+  "description": "Browser playtest harness for the Godot web build (dev-only, never shipped).",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "pngjs": "^7.0.0"
+  }
+}

@@ -36,27 +36,36 @@ Captain Commando/
 ├─ export_presets.cfg       # "Web" export preset -> build/web/index.html
 ├─ icon.svg
 ├─ scenes/
-│  └─ main.tscn             # Node3D root: Ground, Sun, Player, Camera, WorldEnv, TouchLayer
+│  ├─ main.tscn             # Node3D root: Ground, Sun, Hero, Oni, Camera, WorldEnv, TouchLayer
+│  └─ hero_asahi / enemy_oni / training_dummy .tscn
 ├─ scripts/
 │  ├─ hero.gd               # brawler hero: lane move, jump, 3-hit combo, hit-stop (class_name Hero)
 │  ├─ training_dummy.gd     # punching bag: HP, knockback, combo counter, respawn
 │  ├─ follow_camera.gd      # side-view camera, follows on X
-│  └─ touch_controls.gd     # joystick + HIT + JUMP buttons (class_name TouchControls)
-├─ docs/design-brief.md     # original game design brief ("Oni Rush", Japanese-fantasy arcade)
+│  ├─ touch_controls.gd     # joystick + HIT + JUMP buttons (class_name TouchControls)
+│  └─ debug/debug_bridge.gd # autoload: game state for tests/playtests (debug web builds only)
+├─ docs/                    # design-brief.md, features/ (specs), art + playtest rubrics
 ├─ blender/
 │  ├─ build_characters.py   # builds Asahi + Oni Grunt, exports GLB, renders previews
+│  ├─ validate_asset.py     # asset gate: checks a GLB against assets/specs/<id>.json
 │  └─ previews/*.png        # Blender preview renders (front, 3/4, side, back)
 ├─ assets/characters/       # hero_asahi.glb (hero), enemy_oni.glb (enemy)
-├─ build/web/               # exported web build (generated, safe to delete)
-└─ .claude/PRPs/            # plan + implementation report (docs only)
+├─ assets/specs/            # measurable budgets per asset (tris, height, bones, clips)
+├─ tests/                   # headless Godot tests (unit/, asset/, framework/, tools/)
+├─ tools/loop/              # verify gate, loop runner, hooks, browser playtests (not shipped)
+├─ AGENTS.md / CLAUDE.md / LOOP.md   # AI operating manual + loop contract
+├─ .ai-context/             # AI memory: skill map, decisions (ADRs), feature notes
+├─ build/                   # web/, web-debug/, evidence/ (generated, safe to delete)
+└─ .claude/                 # agents/, skills/ (loop-engineering, game-feature-flow), PRPs/
 ```
 
 ### Scene tree (`scenes/main.tscn`)
 ```
 main (Node3D)
-├─ Ground (StaticBody3D)  ── GroundMesh, GroundShape   40x1x40 box, top at y=0
+├─ Ground (StaticBody3D)  ── GroundMesh, GroundShape   120x1x60 box, top at y=0
 ├─ Sun (DirectionalLight3D)                             shadows on
-├─ Player (CharacterBody3D, player.gd)  ── PlayerMesh, PlayerShape   capsule r=0.4 h=1.8
+├─ Hero (hero_asahi.tscn, hero.gd)      ── Shape, Visual/Model (GLB), Hitbox   capsule r=0.4 h=1.8
+├─ Oni (enemy_oni.tscn, training_dummy.gd) ── Shape, Visual/Model (GLB), Hurtbox, Label
 ├─ Camera (Camera3D, follow_camera.gd)                  top-level, offset (0, 8, 9)
 ├─ WorldEnv (WorldEnvironment)                          procedural sky
 └─ TouchLayer (CanvasLayer)
@@ -184,22 +193,33 @@ After changing scripts or scenes, **re-export** and refresh the browser (hard re
 
 ---
 
-## Testing
+## Testing & AI development harness
 
-There is no test framework. Quick checks:
+Every change is verified by one command with a real exit code (0 PASS, 1 FAIL, 2 setup error):
 
 ```powershell
-$p = "D:\code\Captain Commando"; $g = "C:\Users\hans\AppData\Local\Programs\Godot\godot.exe"
-
-# Syntax-check scripts
-cli-anything-godot -p $p script validate scripts/player.gd
-
-# Re-import assets and make sure the project loads headless
-& $g --headless --path $p --import
-& $g --headless --path $p --quit-after 120
+python tools/loop/verify_gate.py --tier fast      # compile + unit tests            (~1 s)
+python tools/loop/verify_gate.py --tier code      # + import, smoke boot, log scan  (~4 s)
+python tools/loop/verify_gate.py --tier asset     # Blender spec checks + Godot asset tests (~9 s)
+python tools/loop/verify_gate.py --tier web       # web export + browser playtests (~40 s)
+python tools/loop/verify_gate.py --tier full      # all of the above
+python tools/loop/verify_gate.py --tier harness   # proves each checker still fails on bad input
 ```
 
-A headless behavior test (landing, key/touch movement, jump, camera follow) was run during implementation as a throwaway `SceneTree` script. To repeat that style of test, write a script that `extends SceneTree`, instantiates `res://scenes/main.tscn`, awaits `physics_frame`, asserts positions, and `quit(failures)`; run it with `godot --headless --path <proj> --script <file>`.
+Evidence (logs, screenshots, contact sheets, `summary.json`) goes to `build/evidence/<timestamp>-<tier>/`.
+
+| Piece | Where |
+|---|---|
+| Godot tests (headless, `--fixed-fps 60`) | `tests/unit/`, `tests/asset/`, runner `tests/run_tests.gd` |
+| Asset budgets per GLB | `assets/specs/*.json`, checked by `blender/validate_asset.py` |
+| Browser playtests (Playwright + Edge) | `tools/loop/web/playtest.mjs`, plans in `tools/loop/web/plans/` |
+| Game state for tests/agents (debug web builds) | `scripts/debug/debug_bridge.gd` → `window.__cc_state` |
+| AI workflow: loops, budgets, stop rules | `LOOP.md`, `AGENTS.md`, `CLAUDE.md`, `tools/loop/run_loop.py` |
+| Durable AI memory (skill map, ADRs, feature notes) | `.ai-context/` |
+| Feature specs + review rubrics | `docs/features/`, `docs/art-rubric.md`, `docs/playtest-rubric.md` |
+
+Setup on a new machine: `tools/loop/README.md`. With Claude Code: `/game-feature-flow` for a milestone,
+`/loop-engineering` for a single bounded change.
 
 ---
 
@@ -214,7 +234,7 @@ cli-anything-godot --json -p $p project info
 cli-anything-godot --json -p $p project scenes
 cli-anything-godot --json -p $p scene read scenes/main.tscn
 cli-anything-godot -p $p scene add-node scenes/main.tscn --name Crate --type StaticBody3D --parent .
-cli-anything-godot -p $p script validate scripts/player.gd
+cli-anything-godot -p $p script validate scripts/hero.gd
 cli-anything-godot --json -p $p export presets
 ```
 

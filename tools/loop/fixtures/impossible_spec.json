@@ -1,0 +1,8 @@
+{
+  "id": "selftest_impossible",
+  "glb": "assets/characters/hero_asahi.glb",
+  "max_tris": 1,
+  "height_m": [9.0, 10.0],
+  "required_bones": ["selftest_missing_bone"],
+  "notes": "Harness self-test fixture: the asset gate MUST reject this spec."
+}

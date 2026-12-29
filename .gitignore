@@ -8,11 +8,19 @@ build/
 # Blender backups
 *.blend1
 
-# Local tooling (symlinked skills, lock files, personal settings)
+# Local tooling (symlinked third-party skills, lock files, personal settings)
 .agents/
-.claude/skills/
+.claude/skills/*
+!.claude/skills/loop-engineering/
+!.claude/skills/game-feature-flow/
 .claude/settings.local.json
 skills-lock.json
+
+# Loop harness: local state, deps, envs (evidence lives under build/)
+.loop/
+tools/loop/.venv/
+tools/loop/web/node_modules/
+__pycache__/
 
 # OS / editor
 .DS_Store

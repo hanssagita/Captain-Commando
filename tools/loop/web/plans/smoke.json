@@ -1,0 +1,26 @@
+{
+  "viewport": [1280, 720],
+  "minFps": 0,
+  "steps": [
+    {"focus": true},
+    {"until": {"path": "Hero.on_floor", "op": "==", "value": true}},
+    {"capture": "01_boot"},
+    {"down": "KeyD"},
+    {"until": {"path": "Hero.x", "op": ">", "value": 0.5}, "timeoutMs": 6000},
+    {"up": "KeyD"},
+    {"expect": [{"path": "Hero.facing", "op": "==", "value": 1}]},
+    {"hold": ["KeyJ", 70]},
+    {"wait": 120},
+    {"hold": ["KeyJ", 70]},
+    {"wait": 120},
+    {"hold": ["KeyJ", 70]},
+    {"until": {"path": "Oni.health", "op": "<", "value": 200}},
+    {"capture": "02_combo"},
+    {"until": {"path": "Hero.state", "op": "==", "value": "FREE"}},
+    {"hold": ["Space", 90]},
+    {"until": {"path": "Hero.y", "op": ">", "value": 1.5}},
+    {"capture": "03_jump"},
+    {"until": {"path": "Hero.on_floor", "op": "==", "value": true}},
+    {"expect": [{"path": "time_scale", "op": "==", "value": 1}]}
+  ]
+}
