@@ -1,5 +1,5 @@
 {
-  "name": "captain-commando-loop-web",
+  "name": "oni-rush-loop-web",
   "private": true,
   "description": "Browser playtest harness for the Godot web build (dev-only, never shipped).",
   "type": "module",
