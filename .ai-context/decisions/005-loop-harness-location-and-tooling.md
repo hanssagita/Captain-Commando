@@ -1,6 +1,6 @@
 # ADR 005: Loop harness lives in tools/loop/, stdlib Python + local Playwright
 - Date: 2026-12-29
-- Status: Accepted
+- Status: Accepted (names only: superseded in part by ADR 012)
 
 ## Context
 The generic loop scaffold writes `scripts/verify_gate.py`, but `scripts/` holds game GDScript,

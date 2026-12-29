@@ -1,6 +1,6 @@
 # AI Context & Durable Memory
 
-Long-lived knowledge for humans and AI agents working on Captain Commando ("Oni Rush").
+Long-lived knowledge for humans and AI agents working on Oni Rush.
 Read before acting; update after every completed loop. Never leave a loop without promoting what it taught.
 
 | Path | What | When to read | When to write |

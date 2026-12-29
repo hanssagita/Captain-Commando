@@ -1,4 +1,4 @@
-# LOOP CONTRACT: Captain Commando
+# LOOP CONTRACT: Oni Rush
 
 > **Do not loop on confidence. Loop on evidence.** A loop ends in PASS only when
 > `tools/loop/verify_gate.py` exits 0. "Looks good" is never a stop condition.

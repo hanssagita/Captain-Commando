@@ -1,6 +1,6 @@
 ---
 name: asset-evaluator
-description: Independent art checker for Captain Commando 3D assets. Scores Blender preview renders / contact sheets against docs/art-rubric.md and the design brief, returns a scored verdict with concrete visual defects. Use in L2/L4 loops after `verify_gate.py --tier asset` passes, before human art approval. Read-only.
+description: Independent art checker for Oni Rush 3D assets. Scores Blender preview renders / contact sheets against docs/art-rubric.md and the design brief, returns a scored verdict with concrete visual defects. Use in L2/L4 loops after `verify_gate.py --tier asset` passes, before human art approval. Read-only.
 tools: Read, Grep, Glob
 model: sonnet
 ---

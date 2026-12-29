@@ -1,9 +1,9 @@
 # ADR 011: GitHub Actions CI/CD, GitHub Pages hosting, and lazy harness tool resolution
 - Date: 2026-12-29
-- Status: Accepted
+- Status: Accepted (names only: superseded in part by ADR 012)
 
 ## Context
-The repository is public on GitHub (`hanssagita/Captain-Commando`) and ships a single-threaded
+The repository is public on GitHub (`hanssagita/Oni-Rush` (see ADR 012 for the rename)) and ships a single-threaded
 Godot 4.8 web export (ADR 002) that needs no COOP/COEP headers. Previously there was no CI/CD,
 no live hosting, no open-source community files, and `tools/loop/looplib/config.py` eagerly
 required Godot, Blender, and Node on startup even for code-only checks.

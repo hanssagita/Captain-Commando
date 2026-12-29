@@ -35,3 +35,4 @@ Naming: `NNN-<kebab-slug>.md`, 3-digit, incrementing. Append-only; supersede ins
 | 008 | Debug-only `?stage_start=N` skip (web debug builds) |
 | 009 | Enemies use procedural poses, not rigs, until M3 |
 | 010 | Physics layers and group-based attack slots |
+| 012 | The project is Oni Rush: names, identifiers, and the brand guard |

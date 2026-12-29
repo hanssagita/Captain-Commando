@@ -1,9 +1,9 @@
 ---
 name: loop-engineering
-description: Runs ONE bounded, evidence-gated development loop in Captain Commando (Godot 4.8 web brawler + Blender assets) using tools/loop/run_loop.py and verify_gate.py: plan, smallest change, gate, decide, independent review, promote .ai-context, finish. Use for /loop-engineering, a focused fix or change, a loop ticket from a feature spec, "make the tests pass", or any iterate-until-green request in this repo. For a whole feature use game-feature-flow first.
+description: Runs ONE bounded, evidence-gated development loop in Oni Rush (Godot 4.8 web brawler + Blender assets) using tools/loop/run_loop.py and verify_gate.py: plan, smallest change, gate, decide, independent review, promote .ai-context, finish. Use for /loop-engineering, a focused fix or change, a loop ticket from a feature spec, "make the tests pass", or any iterate-until-green request in this repo. For a whole feature use game-feature-flow first.
 ---
 
-# Loop engineering (Captain Commando)
+# Loop engineering (Oni Rush)
 
 Contract: `LOOP.md`. Manual: `AGENTS.md`. Never loop on confidence; loop on gate exit codes.
 

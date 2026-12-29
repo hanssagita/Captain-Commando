@@ -1,6 +1,6 @@
 # AGENTS.md: operating manual for AI agents
 
-Captain Commando ("Oni Rush"): original Japanese-fantasy 3D lane brawler. **Godot 4.8 + GDScript**,
+Oni Rush: original Japanese-fantasy 3D lane brawler. **Godot 4.8 + GDScript**,
 Compatibility renderer, single-threaded **web** export (desktop + mobile browsers). Characters are
 built by **Blender 5.3** Python scripts and exported as GLB. Design: `docs/design-brief.md`.
 

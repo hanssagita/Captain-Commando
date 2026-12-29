@@ -1,6 +1,6 @@
 # ADR 006: DebugBridge state protocol for playtests and agents
 - Date: 2026-12-29
-- Status: Accepted
+- Status: Accepted (names only: superseded in part by ADR 012)
 
 ## Context
 Browser playtests and evaluator agents need the game's state; pixels alone cannot prove that a

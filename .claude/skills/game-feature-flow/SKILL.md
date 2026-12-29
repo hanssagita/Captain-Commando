@@ -1,9 +1,9 @@
 ---
 name: game-feature-flow
-description: End-to-end AI development flow for a Captain Commando feature or milestone (e.g. M2b Asahi rig + animations, M3 Oni AI, M4 outline shader/stage): intake → spec with objective acceptance criteria → human spec approval → ordered loop tickets (L2 asset, L1 gameplay, L4 integration, L3 web) each run with loop-engineering → reviewers → human acceptance → context promotion. Use for /game-feature-flow, "implement milestone", "build feature X", or any request that spans code + art + web.
+description: End-to-end AI development flow for a Oni Rush feature or milestone (e.g. M2b Asahi rig + animations, M3 Oni AI, M4 outline shader/stage): intake → spec with objective acceptance criteria → human spec approval → ordered loop tickets (L2 asset, L1 gameplay, L4 integration, L3 web) each run with loop-engineering → reviewers → human acceptance → context promotion. Use for /game-feature-flow, "implement milestone", "build feature X", or any request that spans code + art + web.
 ---
 
-# Game feature flow (Captain Commando)
+# Game feature flow (Oni Rush)
 
 Graph: `LOOP.md` §1. One feature = one spec = several bounded loops. Each loop is small enough to verify.
 

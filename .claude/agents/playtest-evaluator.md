@@ -1,6 +1,6 @@
 ---
 name: playtest-evaluator
-description: Independent gameplay/UX checker for Captain Commando web builds. Reviews browser playtest evidence (screenshots + report.json game state) against docs/playtest-rubric.md and returns a scored verdict with concrete defects. Use in L3/L4 loops after `verify_gate.py --tier web` passes. Read-only.
+description: Independent gameplay/UX checker for Oni Rush web builds. Reviews browser playtest evidence (screenshots + report.json game state) against docs/playtest-rubric.md and returns a scored verdict with concrete defects. Use in L3/L4 loops after `verify_gate.py --tier web` passes. Read-only.
 tools: Read, Grep, Glob
 model: sonnet
 ---

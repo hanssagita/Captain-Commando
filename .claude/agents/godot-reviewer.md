@@ -1,6 +1,6 @@
 ---
 name: godot-reviewer
-description: Independent checker for Godot 4.8 GDScript/scene changes in Captain Commando. Reviews a git diff against the project's rules, ADRs and feature notes and returns a PASS/FAIL verdict with file:line defects. Use after a loop's gate passes (L1, L4, LH) and before run_loop.py finish. Read-only.
+description: Independent checker for Godot 4.8 GDScript/scene changes in Oni Rush. Reviews a git diff against the project's rules, ADRs and feature notes and returns a PASS/FAIL verdict with file:line defects. Use after a loop's gate passes (L1, L4, LH) and before run_loop.py finish. Read-only.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
