@@ -26,7 +26,7 @@
       "__cc_stat[e]",
       "\\bcc-[a-z-]+/[0-9]"
     ],
-    "allow": [".claude/PRPs/plans/oni-rush-rebrand.plan.md"]
+    "allow": [".claude/PRPs/plans/oni-rush-rebrand*.md", ".claude/PRPs/plans/completed/oni-rush-rebrand*.md", ".ai-context/decisions/012-*.md"]
   },
   "smoke_frames": 300,
   "log_error_patterns": ["SCRIPT ERROR", "ERROR:", "Parse Error", "USER ERROR"],

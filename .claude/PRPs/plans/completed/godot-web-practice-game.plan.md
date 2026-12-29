@@ -1,10 +1,10 @@
 # Plan: Godot 4.8 3D Practice Game (Desktop + Mobile Web)
 
 ## Summary
-New Godot 4.8 project in `D:\code\Captain Commando`, scaffolded with `cli-anything-godot --json` (absolute paths). Compatibility renderer, `canvas_items`+`expand` stretch, single-threaded Web export preset. One `main.tscn` (Node3D): ground, sun, capsule `CharacterBody3D` player (WASD/arrows + touch joystick/jump overlay), follow camera. Export to `build/web/index.html`, serve over local HTTP.
+New Godot 4.8 project in `<repo root>`, scaffolded with `cli-anything-godot --json` (absolute paths). Compatibility renderer, `canvas_items`+`expand` stretch, single-threaded Web export preset. One `main.tscn` (Node3D): ground, sun, capsule `CharacterBody3D` player (WASD/arrows + touch joystick/jump overlay), follow camera. Export to `build/web/index.html`, serve over local HTTP.
 
 ## User Story
-As a hobbyist game dev, I want a tiny 3D playable that runs in desktop and phone browsers, so that I have a working practice base for Captain Commando.
+As a hobbyist game dev, I want a tiny 3D playable that runs in desktop and phone browsers, so that I have a working practice base for Oni Rush.
 
 ## Problem → Solution
 Empty folder → runnable Godot project + web build served at `http://localhost:8060/index.html`.
@@ -97,9 +97,9 @@ Greenfield — no codebase patterns. Conventions to adopt (Godot style guide):
 - **VALIDATE**: `Get-ChildItem $env:APPDATA\Godot\export_templates\4.8.stable` lists `web_nothreads_release.zip`.
 
 ### Task 2: Create project
-- **ACTION**: `cli-anything-godot --json project create "D:\code\Captain Commando" --name "Captain Commando"`
+- **ACTION**: `cli-anything-godot --json project create "<repo root>" --name "Oni Rush"`
 - **GOTCHA**: Folder already exists with only `.claude/` — if CLI refuses non-empty dir, run `godot --headless --path ... ` after hand-writing `project.godot`. Quote path (has space).
-- **VALIDATE**: `cli-anything-godot --json -p "D:\code\Captain Commando" project info` → name set.
+- **VALIDATE**: `cli-anything-godot --json -p "<repo root>" project info` → name set.
 
 ### Task 3: Configure project.godot
 - **ACTION**: Edit `project.godot` to contain:
@@ -107,7 +107,7 @@ Greenfield — no codebase patterns. Conventions to adopt (Godot style guide):
 config_version=5
 
 [application]
-config/name="Captain Commando"
+config/name="Oni Rush"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
@@ -127,12 +127,12 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 ```
 - **GOTCHA**: Keep `config/features` 4.8 tag consistent with CLI-generated one. `import_etc2_astc=true` needed for mobile web textures. `emulate_touch_from_mouse` lets desktop mouse test the joystick.
-- **VALIDATE**: `godot --headless --path "D:\code\Captain Commando" --import --quit` → no errors.
+- **VALIDATE**: `godot --headless --path "<repo root>" --import --quit` → no errors.
 
 ### Task 4: Create scene skeleton with CLI
 - **ACTION**:
 ```
-cli-anything-godot --json -p "D:\code\Captain Commando" scene create scenes/main.tscn --root-type Node3D
+cli-anything-godot --json -p "<repo root>" scene create scenes/main.tscn --root-type Node3D
 ... scene add-node scenes/main.tscn --name Ground --type StaticBody3D --parent .
 ... --name GroundMesh --type MeshInstance3D --parent Ground
 ... --name GroundShape --type CollisionShape3D --parent Ground
@@ -270,19 +270,19 @@ html/experimental_virtual_keyboard=false
 progressive_web_app/enabled=false
 ```
 - **GOTCHA**: Key list is from 4.3–4.4 era; 4.8 may add keys — missing keys fall back to defaults, but **verify `variant/thread_support=false` is honored**: open project once in editor (Project → Export) and confirm Threads unchecked, or `godot --headless --export-debug Web` and check output has no `.worker.js` (thread build only). `for_mobile=true` so ETC2/ASTC works on phones.
-- **VALIDATE**: `cli-anything-godot --json -p "D:\code\Captain Commando" export presets` → lists `Web`.
+- **VALIDATE**: `cli-anything-godot --json -p "<repo root>" export presets` → lists `Web`.
 
 ### Task 10: Import + smoke run
-- **ACTION**: `godot --headless --path "D:\code\Captain Commando" --import`, then `--quit-after 120` (runs main scene headless).
+- **ACTION**: `godot --headless --path "<repo root>" --import`, then `--quit-after 120` (runs main scene headless).
 - **VALIDATE**: exit code 0, no `SCRIPT ERROR`/`ERROR:` lines.
 
 ### Task 11: Export web build
-- **ACTION**: `cli-anything-godot --json -p "D:\code\Captain Commando" export build --preset Web --output "D:\code\Captain Commando\build\web\index.html"`
+- **ACTION**: `cli-anything-godot --json -p "<repo root>" export build --preset Web --output "<repo root>\build\web\index.html"`
 - **GOTCHA**: `build\web` dir must exist (`New-Item -ItemType Directory -Force`) — Godot won't create nested dirs reliably. CLI `--output` semantic (relative vs absolute) unverified → absolute used; fall back to raw `godot --headless --path ... --export-release "Web" "build/web/index.html"` if CLI errors. Release export fine since templates installed; use `--export-debug` while debugging.
 - **VALIDATE**: `build/web/` has `index.html`, `index.js`, `index.pck`, `index.wasm`, `index.png`, `index.audio.worklet.js` (+ `index.audio.position.worklet.js`), and **no** `index.worker.js`.
 
 ### Task 12: Serve + manual test
-- **ACTION**: `python -m http.server 8060 --directory "D:\code\Captain Commando\build\web"` (run in background; stop it by PID when done) → open `http://localhost:8060/index.html`.
+- **ACTION**: `python -m http.server 8060 --directory "<repo root>\build\web"` (run in background; stop it by PID when done) → open `http://localhost:8060/index.html`.
 - **Phone**: same Wi-Fi, `http://<PC-LAN-IP>:8060/index.html` (`ipconfig`; allow Python through Windows Firewall on private network). Or Chrome DevTools device toolbar (Ctrl+Shift+M) to test touch + rotation.
 - **Manual checklist**:
   - [ ] Page loads, capsule on ground, shadows visible
@@ -309,18 +309,18 @@ Practice project → no unit-test framework. Validation = headless script valida
 ## Validation Commands
 ```powershell
 # Scripts
-cli-anything-godot -p "D:\code\Captain Commando" script validate scripts/player.gd
-cli-anything-godot -p "D:\code\Captain Commando" script validate scripts/follow_camera.gd
-cli-anything-godot -p "D:\code\Captain Commando" script validate scripts/touch_controls.gd
+cli-anything-godot -p "<repo root>" script validate scripts/player.gd
+cli-anything-godot -p "<repo root>" script validate scripts/follow_camera.gd
+cli-anything-godot -p "<repo root>" script validate scripts/touch_controls.gd
 # Project / scene / preset
-cli-anything-godot --json -p "D:\code\Captain Commando" scene read scenes/main.tscn
-cli-anything-godot --json -p "D:\code\Captain Commando" export presets
+cli-anything-godot --json -p "<repo root>" scene read scenes/main.tscn
+cli-anything-godot --json -p "<repo root>" export presets
 # Smoke
-& "C:\Users\hans\AppData\Local\Programs\Godot\godot.exe" --headless --path "D:\code\Captain Commando" --import
-& "C:\Users\hans\AppData\Local\Programs\Godot\godot.exe" --headless --path "D:\code\Captain Commando" --quit-after 120
+& "C:\Users\hans\AppData\Local\Programs\Godot\godot.exe" --headless --path "<repo root>" --import
+& "C:\Users\hans\AppData\Local\Programs\Godot\godot.exe" --headless --path "<repo root>" --quit-after 120
 # Export
-cli-anything-godot --json -p "D:\code\Captain Commando" export build --preset Web --output "D:\code\Captain Commando\build\web\index.html"
-Get-ChildItem "D:\code\Captain Commando\build\web"
+cli-anything-godot --json -p "<repo root>" export build --preset Web --output "<repo root>\build\web\index.html"
+Get-ChildItem "<repo root>\build\web"
 ```
 EXPECT: all exit 0, no `ERROR`/`SCRIPT ERROR`, expected files in `build/web`.
 

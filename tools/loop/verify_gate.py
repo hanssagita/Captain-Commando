@@ -41,7 +41,7 @@ EXIT_PASS, EXIT_FAIL, EXIT_SETUP = 0, 1, 2
 def plan_steps(gate: Gate, tier: str) -> list[Callable[[], StepResult]]:
     web_plans = gate.tc.raw["web"]["plans"]
     code = [gate.godot_version, gate.godot_import, gate.compile_check,
-            lambda: gate.godot_tests("unit"), gate.smoke_boot]
+            lambda: gate.godot_tests("unit"), gate.smoke_boot, gate.branding_scan]
     asset = [gate.godot_import]
     for spec in gate.specs():
         asset += [lambda s=spec: gate.blender_validate(s), lambda s=spec: gate.previews(s)]
@@ -51,7 +51,7 @@ def plan_steps(gate: Gate, tier: str) -> list[Callable[[], StepResult]]:
     if tier == "brand":
         return [gate.branding_scan]
     if tier == "fast":
-        return [gate.compile_check, lambda: gate.godot_tests("unit")]
+        return [gate.compile_check, lambda: gate.godot_tests("unit"), gate.branding_scan]
     if tier == "code":
         return code
     if tier == "asset":
@@ -59,7 +59,7 @@ def plan_steps(gate: Gate, tier: str) -> list[Callable[[], StepResult]]:
     if tier == "web":
         return web
     if tier == "full":
-        return code + asset[1:] + web[1:]
+        return code + asset[1:] + web[1:]  # code already includes the brand scan
     return harness_steps(gate)
 
 

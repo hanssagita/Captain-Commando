@@ -6,7 +6,7 @@ lanterns and a torii gate; three screen-locking fights against four enemy kinds 
 hero HP, death and retry; a HUD with hero and enemy bars and a "GO >>" prompt; and, after the last fight, a
 "STAGE 1 - STILL IN DEVELOPMENT" banner and gate sign with an end wall the hero cannot pass.
 
-It is **not** a copy of Captain Commando. The plan (and this work) uses the same genre structure (street, lock-in
+It is **not** a copy of any existing game. The plan (and this work) uses the same genre structure (street, lock-in
 waves, GO prompt, end wall) with original names, characters, layout and art, as AGENTS.md requires.
 
 ## Assessment vs Reality

@@ -290,7 +290,7 @@ Every L1/L4 ticket: write/extend the failing test FIRST (red), then the smallest
 ### T7 (L2) Blue Oni (recolour variant) · T8 (L2) Karakasa · T9 (L2) Kappa
 - **ACTION**: for each: write `assets/specs/enemy_<id>.json` (copy of `enemy_oni.json`; height 1.6–2.4, `max_mesh_objects` ≤ 20, `max_tris` ≤ 6000, 3 previews) → red → add `build_<id>()` (Blue Oni = `build_oni(palette)` parameterised; Karakasa/Kappa new, primitives only, `merge_by_material` before export) → `export_glb(..., "enemy_<id>.glb")` → previews `<id>_{front,side,back}.png` → green. If `build_characters.py` would grow past ~600 lines, put new builders in `blender/build_enemies.py` and import shared helpers instead of duplicating.
 - **PALETTE**: blue oni `#3a63c8` skin / `#2a3f8a` shade; karakasa canopy vermilion `#c8352b` with ivory ribs `#efe4c0`, single yellow eye; kappa green `#4f9d62` / shell `#2f6b45` / dish pale `#d9e8c4` / beak `#e2b13c`. Heroes stay indigo/white; enemies saturated (design brief).
-- **GOTCHA**: characters face −Y in Blender; feet at z=0; origin centred (spec `center_tolerance_m`). Karakasa is one-legged: keep feet z=0 and centre of mass inside the tolerance. No Blender MCP: `blender -b --python blender/build_characters.py -- "D:/code/Captain Commando"`.
+- **GOTCHA**: characters face −Y in Blender; feet at z=0; origin centred (spec `center_tolerance_m`). Karakasa is one-legged: keep feet z=0 and centre of mass inside the tolerance. No Blender MCP: `blender -b --python blender/build_characters.py -- "<repo root>"`.
 - **VALIDATE**: `verify_gate --tier asset` (Blender validator + Godot `test_assets.gd` auto-discovers the new spec); contact sheet in `build/evidence/<run>/contact_<id>.png`; `asset-evaluator` ≥ 7 on `docs/art-rubric.md`; **HUMAN art gate** after T7–T9 (silhouettes distinct from each other at 1/4 scale).
 
 ### T10 (L4) Enemy scenes + retrofit Oni
@@ -379,7 +379,7 @@ python tools/loop/run_loop.py verify
 # single suite
 godot --headless --path . --fixed-fps 60 --script res://tests/run_tests.gd -- --suite unit --filter enemy
 # rebuild monsters
-blender -b --python blender/build_characters.py -- "D:/code/Captain Commando"
+blender -b --python blender/build_characters.py -- "<repo root>"
 # play
 python -m http.server 8060 --directory build/web   # http://localhost:8060/index.html
 ```
