@@ -29,7 +29,7 @@ One file per feature: `<feature-slug>.md`. Update the existing note when its cod
 | Note | Covers |
 |---|---|
 | `hero-combat.md` | hero movement, jump, combo, hit-stop |
-| `training-dummy.md` | damage receiver, KO/respawn (also drives the Oni scene) |
+| `training-dummy.md` | damage receiver, KO/respawn (test target; no longer in main.tscn) |
 | `touch-controls.md` | on-screen joystick and buttons |
 | `camera.md` | side-view follow camera |
 | `character-pipeline.md` | Blender → GLB → Godot asset flow and asset gate |

@@ -4,10 +4,17 @@
   "steps": [
     {"until": {"path": "Hero.on_floor", "op": "==", "value": true}},
     {"capture": "01_touch_boot"},
-    {"touchDrag": {"from": [0.12, 0.78], "to": [0.25, 0.78], "ms": 300, "holdMs": 1000}, "note": "virtual joystick, left half"},
+    {"touchDrag": {"from": [0.12, 0.78], "to": [0.25, 0.78], "ms": 300, "holdMs": 5000}, "note": "virtual joystick, left half"},
     {"expect": [{"path": "Hero.x", "op": ">", "value": -2.0}]},
+    {"until": {"path": "Stage.locked", "op": "==", "value": true}, "timeoutMs": 30000, "note": "stick walked into the first screen lock"},
+    {"until": {"path": "Enemy_1.x", "op": "<", "value": 16.5}, "timeoutMs": 40000},
     {"touchTap": [0.906, 0.833, 150], "note": "HIT button at (W-120, H-120) in a 1280x720 view"},
-    {"until": {"path": "Oni.health", "op": "<", "value": 200}},
+    {"wait": 300},
+    {"touchTap": [0.906, 0.833, 150]},
+    {"wait": 300},
+    {"touchTap": [0.906, 0.833, 150]},
+    {"until": {"path": "Enemy_1.health", "op": "<", "value": 60}, "timeoutMs": 20000},
+    {"expect": [{"path": "Hero.health", "op": ">", "value": 0}], "note": "capture a hit, not a death screen"},
     {"capture": "02_touch_hit"}
   ]
 }

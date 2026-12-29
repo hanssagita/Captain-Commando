@@ -20,7 +20,7 @@ A tiny 3D practice game for **desktop and mobile web**. A capsule player runs an
 | Attack (tap 3x for combo) | `J` or `X` | **HIT** circle, bottom right |
 | Jump | `Space` | **JUMP** circle, above-left of HIT |
 
-Hero "Asahi" (Japanese-style martial artist) vs an "Oni Grunt" test enemy that only stands and takes hits (no rig or AI yet). Hits 1-2 are jabs; hit 3 launches the dummy. Hit-stop freezes the game briefly on every hit. Dummy shows HP and combo count, KOs at 0 HP and respawns after 2 s. Design: see `docs/design-brief.md`.
+Hero "Asahi" (Japanese-style martial artist) through Lantern Street, a one-screen-at-a-time stage: walk right, the screen locks, oni and yokai walk in from both sides (at most 2 attack at once), clear them to get "GO >>", three fights, then a gate that says the stage is still in development. Hits 1-2 are jabs; hit 3 launches the enemy. Hit-stop freezes the game briefly on every hit. The HUD shows your HP and the last enemy hit; if you are defeated press HIT/J to retry. Design: see `docs/design-brief.md`.
 
 - Joystick and jump can be used at the same time (multitouch).
 - Mouse click-drag also drives the joystick on desktop (`emulate_touch_from_mouse`), which makes the touch UI testable without a phone.
@@ -36,8 +36,8 @@ Captain Commando/
 ├─ export_presets.cfg       # "Web" export preset -> build/web/index.html
 ├─ icon.svg
 ├─ scenes/
-│  ├─ main.tscn             # Node3D root: Ground, Sun, Hero, Oni, Camera, WorldEnv, TouchLayer, Stage, Hud
-│  └─ hero_asahi / enemy_oni / training_oni / training_dummy .tscn
+│  ├─ main.tscn             # Node3D root: Ground, Sun, Hero, Camera, WorldEnv, TouchLayer, Stage, Hud
+│  └─ hero_asahi / enemy (+ enemy_oni, _oni_blue, _karakasa, _kappa) / training_dummy .tscn
 ├─ scripts/
 │  ├─ hero.gd               # brawler hero: lane move, jump, 3-hit combo, hit-stop (class_name Hero)
 │  ├─ training_dummy.gd     # punching bag: HP, knockback, combo counter, respawn
@@ -65,7 +65,6 @@ main (Node3D)
 ├─ Ground (StaticBody3D)  ── GroundMesh, GroundShape   140x1x60 box, top at y=0
 ├─ Sun (DirectionalLight3D)                             shadows on
 ├─ Hero (hero_asahi.tscn, hero.gd)      ── Shape, Visual/Model (GLB), Hitbox   capsule r=0.4 h=1.8
-├─ Oni (training_oni.tscn, training_dummy.gd) ── Shape, Visual/Model (GLB), Hurtbox, Label
 ├─ Camera (Camera3D, follow_camera.gd)                  top-level, offset (0, 8, 9)
 ├─ WorldEnv (WorldEnvironment)                          procedural sky
 └─ TouchLayer (CanvasLayer)

@@ -4,7 +4,7 @@
 ## Where it lives
 - Script: `scripts/enemy.gd` (`class_name Enemy`, CharacterBody3D), numbers in `scripts/enemy_stats.gd` (`EnemyStats` Resource)
 - Per-type data: `scripts/stats/<kind>.tres` (kept under `scripts/` because L1's action surface has no `resources/`)
-- Base scene: `scenes/enemy.tscn` (capsule, Hurtbox layer 4, empty `Visual`, group `enemies`); monster wrappers are INHERITED scenes: `scenes/enemy_oni.tscn`, `enemy_oni_blue.tscn`, `enemy_karakasa.tscn`, `enemy_kappa.tscn` = `instance=enemy.tscn` + `stats = <kind>.tres` + `Visual/Model` (GLB, same 90 deg basis and -1.0 y offset as the Oni wrapper). The old dummy-based Oni wrapper lives on as `scenes/training_oni.tscn` (static `Oni` in main.tscn until the stage replaces it)
+- Base scene: `scenes/enemy.tscn` (capsule, Hurtbox layer 4, empty `Visual`, group `enemies`); monster wrappers are INHERITED scenes: `scenes/enemy_oni.tscn`, `enemy_oni_blue.tscn`, `enemy_karakasa.tscn`, `enemy_kappa.tscn` = `instance=enemy.tscn` + `stats = <kind>.tres` + `Visual/Model` (GLB, same 90 deg basis and -1.0 y offset as the Oni wrapper). The old dummy-based Oni wrapper (`training_oni.tscn`) was removed in T14b when the stage replaced the static `Oni`
 - Tests: `tests/unit/test_enemy_scenes.gd` (wrappers load with stats + model, feet on the ground, flash overlay), `tests/unit/test_enemy_ai.gd` (stats setup, approach + facing, hurt/KO, swing timing, miss, cancel, slot cap of 2 with 4 attackers, hold-back gets a turn, slot release, windup lean; the yellow tint is checked by eye in screenshots only)
 
 ## Key flows

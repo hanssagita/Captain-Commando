@@ -3,18 +3,22 @@ extends TestCase
 ## the same input path a phone uses. Keyboard input is not pressed in headless runs.
 
 const MAIN_SCENE: String = "res://scenes/main.tscn"
+const DUMMY_SCENE: String = "res://scenes/training_dummy.tscn"
+const DUMMY_POSITION: Vector3 = Vector3(3, 1.0, 0)
 const LAND_FRAMES: int = 90
 
 var main: Node3D
 var hero: Hero
-var oni: TrainingDummy
+var dummy: TrainingDummy
 var touch: TouchControls
 
 
 func before_each() -> void:
 	main = spawn(MAIN_SCENE) as Node3D
 	hero = main.get_node("Hero") as Hero
-	oni = main.get_node("Oni") as TrainingDummy
+	dummy = (load(DUMMY_SCENE) as PackedScene).instantiate() as TrainingDummy
+	dummy.position = DUMMY_POSITION  # set before add_child: overlapping bodies ride each other
+	main.add_child(dummy)
 	touch = main.get_node("TouchLayer/TouchControls") as TouchControls
 	await wait_until(func() -> bool: return hero.is_on_floor(), LAND_FRAMES)
 
@@ -97,7 +101,7 @@ func test_three_hit_combo_damages_dummy_and_restores_time_scale() -> bool:
 	var landed: Array[int] = []
 	hero.attack_landed.connect(func(index: int, _target: Node) -> void: landed.append(index))
 	touch.move_vector = Vector2(1, 0)
-	await wait_until(func() -> bool: return oni.position.x - hero.position.x < 1.2, 180)
+	await wait_until(func() -> bool: return dummy.position.x - hero.position.x < 1.2, 180)
 	touch.move_vector = Vector2.ZERO
 	await physics_frames(2)
 	# One tap per combo step: extra taps inside the same attack share one input buffer.
@@ -110,7 +114,7 @@ func test_three_hit_combo_damages_dummy_and_restores_time_scale() -> bool:
 	var expected: int = TrainingDummy.MAX_HEALTH
 	for data: Dictionary in Hero.ATTACKS:
 		expected -= int(data["damage"])
-	assert_eq(oni.health, expected, "dummy health after full combo")
+	assert_eq(dummy.health, expected, "dummy health after full combo")
 	assert_eq(Engine.time_scale, 1.0, "hit-stop restored time scale")
 	return true
 

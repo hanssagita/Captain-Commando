@@ -34,12 +34,18 @@
 - KNOWN LIMIT: the front lane (z=+3.5) is only ~4 m from the camera, where the visible half-width is about 3.9 m at 16:9 (less than the +-6 m arena edge), so a hero or enemy on the front lane can still leave the screen during a lock. Needs a camera/lane decision (pull the camera back during locks, or shrink the lane); flagged for the human playtest.
 
 ## Scene wiring (T14a)
-- `main.tscn` has node `Stage` (exports hero / camera / touch_controls) and `Hud` (hero / stage) after `TouchLayer`, so Hero and Camera are ready first. Ground is 140 m wide (x -70..70; the end wall is at 57). The old static `Oni` is still there until T14b.
+- `main.tscn` has node `Stage` (exports hero / camera / touch_controls) and `Hud` (hero / stage) after `TouchLayer`, so Hero and Camera are ready first. Ground is 140 m wide (x -70..70; the end wall is at 57). The old static `Oni` was removed in T14b.
 - Tests that set camera/hero limits by hand (`test_camera_lock.gd`) clear `Stage.encounters`, otherwise crossing x=10 would re-pin the camera.
+
+## Open items for the human playtest (from the T14b evaluator, score 8)
+- On a phone the JUMP/HIT column (x ~974-1216 px, y ~474-656) can sit over a fighter at the arena right edge or on the front lane. Decide: shift the buttons, shrink the right edge, or pull the camera back during locks.
+- Enemy windup is an orange tint plus a steep backward lean; confirm in a headed run that it reads as an attack tell and not as a knockdown.
+- Nothing cues the lock moment except the camera stopping; the GO prompt only appears after a clear.
+- No web capture yet of GO, END banner or the retry prompt (T17 plans cover them with `?stage_start`).
 
 ## Gotchas
 - Spawns are consumed in array order: list them by ascending `delay`.
 - A spawn that fails to load/cast logs `push_error` and is skipped (counts as spawned), so a broken layout still unlocks.
 - Set `position` BEFORE `add_child` (overlapping bodies make one ride the other as a platform).
 - Spawn lanes cycle `LANE_Z` so same-time spawns on one side do not stack.
-- Not done yet: T14b replaces the static `Oni`; street dressing (T15-T16); stage playtest plans (T17); a web screenshot of the GO prompt and END banner.
+- Not done yet: street dressing (T15-T16); stage playtest plans (T17); a web screenshot of the GO prompt and END banner.

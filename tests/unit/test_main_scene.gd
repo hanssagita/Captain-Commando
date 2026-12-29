@@ -17,12 +17,13 @@ func before_each() -> void:
 	await wait_until(func() -> bool: return hero.is_on_floor(), LAND_FRAMES)
 
 
-func test_stage_and_hud_are_wired() -> bool:
+func test_stage_and_hud_are_wired_and_static_target_is_gone() -> bool:
 	var hud: Hud = main.get_node("Hud") as Hud
 	assert_true(stage.hero == hero, "stage.hero")
 	assert_true(stage.camera == main.get_node("Camera"), "stage.camera")
 	assert_true(stage.touch_controls == main.get_node("TouchLayer/TouchControls"), "stage.touch_controls")
 	assert_true(hud.hero == hero and hud.stage == stage, "hud wired to hero and stage")
+	assert_true(main.get_node_or_null("Oni") == null, "no static Oni any more")
 	assert_gt(float(stage.get_index()), float(main.get_node("Camera").get_index()), "Stage readies after Camera")
 	assert_gt(float(stage.get_index()), float(hero.get_index()), "Stage readies after Hero")
 	assert_lt(float(hud.layer), float((main.get_node("TouchLayer") as CanvasLayer).layer), "Hud under the touch buttons")

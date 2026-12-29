@@ -23,6 +23,8 @@
 - A GDScript error inside `_initialize()` before `quit()` hangs Godot; gate steps have timeouts (exit 124 = timeout).
 - Python output is line-buffered (`sys.stdout.reconfigure`) so progress shows when piped.
 - The diff budget counts from the loop's `base_sha`, excludes binaries, `.import`, `.uid`, `*.md`, `.ai-context/`, `docs/`.
+- Web plans (2026-12-29, T14b): `smoke.json` and `touch.json` walk to the first screen lock (`Stage.locked == true`), wait for `Enemy_1.x` to come close, hit it, and assert `Enemy_1.health < 60` (the old `Oni.health < 200` probe, same meaning). `touch.json` also asserts `Hero.health > 0` so its hit capture is not a death screen. Enemies are named `Enemy_<n>` by the StageManager (unique per run), so plans can address them. No loop primitive exists: press once per step, space presses with `wait`, use generous `timeoutMs` (the browser runs at ~5 fps, about 0.7x game speed).
+- Gate gotcha: a `build/` folder without `.gdignore` made Godot import every evidence PNG and ship it in the pck (27 MB). `export_presets.cfg` now excludes `build/*` (see web-export.md); the diff budget counts file deletions, so removing a 40-line scene costs 40.
 
 ## Related decisions
 - [[004-scenetree-test-runner]], [[005-loop-harness-location-and-tooling]], [[006-debug-bridge-state-protocol]], [[007-maker-checker-and-gates]]

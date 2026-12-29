@@ -23,7 +23,7 @@
 - Attacks cannot start in the air (`is_on_floor()` check); there is no jump attack yet.
 - Hit detection uses physics layer 4 (hurtboxes): Hero `Hitbox.collision_mask = 4`, enemy `Hurtbox.collision_layer = 4`.
 - Hit-stop changes the global `Engine.time_scale`; anything new that animates during hit-stop must decide whether to ignore time scale. The test runner resets it after every test.
-- Hero and Oni bodies collide (layer 1); walking into the Oni stops at ~0.9 m centre distance, inside combo reach.
+- Hero and enemy bodies collide (layer 1); walking into an enemy/dummy stops at ~0.9 m centre distance, inside combo reach. Combo tests spawn their own `TrainingDummy` (main.tscn has no static target).
 - Visual facing: `Visual.rotation.y` lerps to 0 / PI. The model sits under `Visual/Model` with a 90° basis. Browser screenshots (2026-12-29) show Asahi and the Oni closer to front-facing than profile; check model orientation before M2b animation work.
 - `x_min` / `x_max` (default ±INF) clamp hero X after `move_and_slide()` (stage screen locks). Do not set them from anywhere but the stage manager.
 - **Health (stage slice):** `MAX_HEALTH` 100, `health`, signals `health_changed(current, max)` and `died`. `take_hit(damage, direction, knockback, launch)` has the same contract as enemies: ignored while DEAD or in i-frames (`IFRAME_TIME` 0.8 s); otherwise cancels any attack (`_cancel_attack`), applies knockback, enters `HURT` for `HURT_TIME` 0.25 s, or `DEAD` at 0 HP (emits `died` once, input ignored, visual tips over).

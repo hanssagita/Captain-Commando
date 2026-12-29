@@ -4,7 +4,7 @@ extends Node
 ## Any node in the group `debug_state` that has `get_debug_state() -> Dictionary` is
 ## reported under its node name. In debug web builds the snapshot is published to the page:
 ##   window.__cc_state            nested object  {frame, fps, time_scale, ready, Hero: {...}}
-##   window.render_game_to_text() flat JSON     {"Hero.x": 1.2, "Oni.health": 200, ...}
+##   window.render_game_to_text() flat JSON     {"Hero.x": 1.2, "Enemy_1.health": 60, ...}
 ## (the second form is what the web-game-playtest skill's expectState reads).
 ## Release builds and non-web platforms skip publishing entirely, so this costs nothing there.
 
