@@ -59,11 +59,15 @@ func test_trigger_locks_camera_and_hero() -> bool:
 
 
 func test_enemies_spawn_off_screen_with_unique_names() -> bool:
+	var announced: Array[Node] = []
+	stage.enemy_spawned.connect(func(enemy: Enemy) -> void: announced.append(enemy))
 	hero.position.x = LOCK_X + 0.5
 	await wait_until(func() -> bool: return stage.alive == 2, 30)
 	assert_eq(stage.alive, 2, "both enemies spawned")
 	var names: Array[String] = []
 	assert_eq(get_tree().get_nodes_in_group(&"enemies").size(), 2, "two Enemy nodes in the group")
+	assert_eq(announced.size(), 2, "enemy_spawned fired once per spawn")
+	assert_true(announced.all(func(e: Node) -> bool: return e.get_parent() == stage), "announced after add_child")
 	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var distance: float = absf((enemy as Node3D).position.x - LOCK_X)
 		assert_true(distance >= MIN_SPAWN_DISTANCE, "spawned %.1f m from the camera centre" % distance)

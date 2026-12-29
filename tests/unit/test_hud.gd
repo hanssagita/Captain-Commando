@@ -2,6 +2,7 @@ extends TestCase
 ## Hud: the hero HP bar follows health signals and never blocks touches.
 
 const HERO_SCENE: String = "res://scenes/hero_asahi.tscn"
+const ENEMY_SCENE: String = "res://scenes/enemy_oni.tscn"
 const LAND_FRAMES: int = 90
 
 var hero: Hero
@@ -24,6 +25,13 @@ func before_each() -> void:
 	hud.hero = hero
 	add_child(hud)
 	await wait_until(func() -> bool: return hero.is_on_floor(), LAND_FRAMES)
+
+
+func _place_enemy() -> Enemy:
+	var enemy: Enemy = (load(ENEMY_SCENE) as PackedScene).instantiate() as Enemy
+	enemy.position = Vector3(12, 1.0, 0)
+	add_child(enemy)
+	return enemy
 
 
 func test_hero_bar_starts_full_and_follows_damage() -> bool:
@@ -49,4 +57,34 @@ func test_debug_state_reports_bars() -> bool:
 	hero.take_hit(50, Vector3.LEFT, 0.0, 0.0)
 	var state: Dictionary = hud.get_debug_state()
 	assert_near(float(state["hero_bar"]), 0.5, 0.001, "hero_bar")
+	return true
+
+
+func test_enemy_bar_shows_the_last_enemy_hit_then_hides() -> bool:
+	var enemy: Enemy = _place_enemy()
+	hud.track(enemy)
+	hud.track(enemy)  # tracking twice must not double-connect
+	assert_false(hud.enemy_panel.visible, "hidden before any hit")
+	enemy.take_hit(20, Vector3.RIGHT, 0.0, 0.0)
+	assert_true(hud.enemy_panel.visible, "visible after a hit")
+	assert_eq(hud.enemy_name.text, "Oni Grunt", "shows the enemy name")
+	assert_near(hud.enemy_bar.value, 40.0 / 60.0, 0.001, "ratio of remaining health")
+	assert_eq(hud.get_debug_state()["enemy_visible"], true, "reported to the debug bridge")
+	await physics_frames(60)
+	assert_true(hud.enemy_panel.visible, "still visible after 1 s")
+	await wait_until(func() -> bool: return not hud.enemy_panel.visible, 200)
+	assert_false(hud.enemy_panel.visible, "hides after the timeout")
+	return true
+
+
+func test_enemies_spawned_by_the_stage_are_tracked() -> bool:
+	var stage: StageManager = StageManager.new()
+	add_child(stage)
+	var staged_hud: Hud = Hud.new()
+	staged_hud.stage = stage
+	add_child(staged_hud)
+	var enemy: Enemy = _place_enemy()
+	stage.enemy_spawned.emit(enemy)
+	enemy.take_hit(10, Vector3.RIGHT, 0.0, 0.0)
+	assert_true(staged_hud.enemy_panel.visible, "bar follows a stage-spawned enemy")
 	return true

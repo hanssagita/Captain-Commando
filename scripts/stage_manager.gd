@@ -5,6 +5,7 @@ extends Node
 signal encounter_started(index: int)
 signal encounter_cleared(index: int)
 signal stage_ended
+signal enemy_spawned(enemy: Enemy)
 
 enum Phase { WALK, FIGHT, ADVANCE, END, GAME_OVER }
 
@@ -207,6 +208,7 @@ func _spawn(lock_x: float, entry: Dictionary) -> void:
 	enemy.defeated.connect(_on_enemy_defeated)
 	alive += 1
 	add_child(enemy)
+	enemy_spawned.emit(enemy)
 
 
 func _on_enemy_defeated(_enemy: Enemy) -> void:
