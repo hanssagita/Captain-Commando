@@ -128,3 +128,46 @@ func test_enemy_lost_off_the_world_still_clears_the_encounter() -> bool:
 	await wait_until(func() -> bool: return not stage.locked, 30)
 	assert_false(stage.locked, "fall-killed enemies count as defeated")
 	return true
+
+
+func test_default_layout_is_three_valid_encounters() -> bool:
+	var fresh: StageManager = StageManager.new()
+	assert_eq(fresh.encounters.size(), 3, "three encounters")
+	var locks: Array[float] = []
+	var counts: Array[int] = []
+	for data: Dictionary in fresh.encounters:
+		locks.append(float(data["lock_x"]))
+		counts.append((data["spawns"] as Array).size())
+	assert_eq(locks, [10.0, 26.0, 42.0], "lock positions")
+	assert_eq(counts, [2, 3, 4], "enemies per encounter")
+	var last_lock: float = -INF
+	for data: Dictionary in fresh.encounters:
+		assert_gt(float(data["lock_x"]), last_lock, "lock_x ascends")
+		last_lock = float(data["lock_x"])
+		var last_delay: float = 0.0
+		for entry: Dictionary in data["spawns"]:
+			var enemy: Node = (load(entry["scene"]) as PackedScene).instantiate()
+			assert_true(enemy is Enemy, "%s is an Enemy scene" % entry["scene"])
+			enemy.free()
+			assert_true(float(entry.get("delay", 0.0)) >= last_delay, "delays ascend")
+			last_delay = float(entry.get("delay", 0.0))
+	fresh.free()
+	return true
+
+
+func test_debug_state_reports_the_stage() -> bool:
+	assert_true(stage.is_in_group(&"debug_state"), "debug provider")
+	assert_eq(stage.get_debug_state()["phase"], "WALK", "WALK before the trigger")
+	hero.position.x = LOCK_X + 0.5
+	await wait_until(func() -> bool: return stage.alive == 2, 30)
+	var state: Dictionary = stage.get_debug_state()
+	assert_eq(state["locked"], true, "locked")
+	assert_eq(state["alive"], 2, "alive")
+	assert_eq(state["spawned"], 2, "spawned")
+	assert_eq(state["encounter"], 0, "encounter")
+	assert_eq(state["phase"], "FIGHT", "phase")
+	_kill_all()
+	await physics_frames(2)
+	assert_eq(stage.get_debug_state()["encounter"], 1, "advanced after the clear")
+	assert_eq(stage.get_debug_state()["phase"], "WALK", "WALK after the clear")
+	return true

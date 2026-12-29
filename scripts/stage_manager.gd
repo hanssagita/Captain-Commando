@@ -5,26 +5,54 @@ extends Node
 signal encounter_started(index: int)
 signal encounter_cleared(index: int)
 
+enum Phase { WALK, FIGHT }
+
 const ARENA_HALF_WIDTH: float = 7.0
 const SPAWN_OFFSET_X: float = 13.0
 const SPAWN_Y: float = 1.0
 const LANE_Z: Array[float] = [0.0, 1.0, -1.0]
 const ENEMY_PREFIX: String = "Enemy_"
+const ONI: String = "res://scenes/enemy_oni.tscn"
+const BLUE_ONI: String = "res://scenes/enemy_oni_blue.tscn"
+const KARAKASA: String = "res://scenes/enemy_karakasa.tscn"
+const KAPPA: String = "res://scenes/enemy_kappa.tscn"
+const ENCOUNTERS: Array[Dictionary] = [
+	{"lock_x": 10.0, "spawns": [
+		{"scene": ONI, "side": 1}, {"scene": ONI, "side": -1, "delay": 2.5}]},
+	{"lock_x": 26.0, "spawns": [
+		{"scene": KARAKASA, "side": 1}, {"scene": KARAKASA, "side": -1, "delay": 0.5},
+		{"scene": KAPPA, "side": 1, "delay": 4.0}]},
+	{"lock_x": 42.0, "spawns": [
+		{"scene": BLUE_ONI, "side": 1}, {"scene": KAPPA, "side": -1, "delay": 1.0},
+		{"scene": ONI, "side": 1, "delay": 5.0}, {"scene": KARAKASA, "side": -1, "delay": 6.0}]},
+]
 
 @export var hero: Hero
 @export var camera: FollowCamera
 ## Each entry: {"lock_x": float, "spawns": [{"scene": String, "side": +1 right / -1 left, "delay": seconds}]}.
 ## Spawns must be listed in ascending delay order (they are consumed in array order).
-var encounters: Array[Dictionary] = []
+var encounters: Array[Dictionary] = ENCOUNTERS.duplicate(true)
 
 var encounter: int = 0
 var locked: bool = false
 var alive: int = 0
 var spawned: int = 0
+var phase: Phase = Phase.WALK
 
 var _elapsed: float = 0.0
 var _enemy_counter: int = 0
 var _free_limits: Dictionary = {}
+
+
+func _ready() -> void:
+	add_to_group(&"debug_state")
+
+
+func get_debug_state() -> Dictionary:
+	return {
+		"encounter": encounter, "locked": locked, "alive": alive, "spawned": spawned,
+		"phase": Phase.keys()[phase],
+	}
 
 
 func _physics_process(delta: float) -> void:
@@ -47,6 +75,7 @@ func _spawns() -> Array:
 func _lock() -> void:
 	var lock_x: float = float(encounters[encounter]["lock_x"])
 	locked = true
+	phase = Phase.FIGHT
 	_elapsed = 0.0
 	spawned = 0
 	_free_limits = {"cam_min": camera.min_x, "cam_max": camera.max_x, "hero_min": hero.x_min, "hero_max": hero.x_max}
@@ -60,6 +89,7 @@ func _lock() -> void:
 func _unlock() -> void:
 	var cleared: int = encounter
 	locked = false
+	phase = Phase.WALK
 	camera.min_x = _free_limits["cam_min"]
 	camera.max_x = _free_limits["cam_max"]
 	hero.x_min = _free_limits["hero_min"]
