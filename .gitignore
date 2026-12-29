@@ -1,0 +1,19 @@
+# Godot generated
+.godot/
+*.translation
+
+# Exported builds (regenerate with the Web preset; see README)
+build/
+
+# Blender backups
+*.blend1
+
+# Local tooling (symlinked skills, lock files, personal settings)
+.agents/
+.claude/skills/
+.claude/settings.local.json
+skills-lock.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
