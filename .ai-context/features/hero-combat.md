@@ -1,5 +1,5 @@
 # Feature: Hero combat (Asahi)
-<!-- Last updated: 2026-12-29 -->
+<!-- Last updated: 2026-12-29 (health, hurt, death) -->
 
 ## Where it lives
 - Script: `scripts/hero.gd` (`class_name Hero`, CharacterBody3D)
@@ -26,11 +26,13 @@
 - Hero and Oni bodies collide (layer 1); walking into the Oni stops at ~0.9 m centre distance, inside combo reach.
 - Visual facing: `Visual.rotation.y` lerps to 0 / PI. The model sits under `Visual/Model` with a 90° basis. Browser screenshots (2026-12-29) show Asahi and the Oni closer to front-facing than profile; check model orientation before M2b animation work.
 - `x_min` / `x_max` (default ±INF) clamp hero X after `move_and_slide()` (stage screen locks). Do not set them from anywhere but the stage manager.
+- **Health (stage slice):** `MAX_HEALTH` 100, `health`, signals `health_changed(current, max)` and `died`. `take_hit(damage, direction, knockback, launch)` has the same contract as enemies: ignored while DEAD or in i-frames (`IFRAME_TIME` 0.8 s); otherwise cancels any attack (`_cancel_attack`), applies knockback, enters `HURT` for `HURT_TIME` 0.25 s, or `DEAD` at 0 HP (emits `died` once, input ignored, visual tips over).
 - Debug state (`get_debug_state`): x, y, z, vy, on_floor, facing, state, combo_index. Keep it read-only.
 
 ## Tests
 - `test_hero::test_walks_right_at_walk_speed` — 0.5 s at full stick = 2.5 m ± 0.2
 - `test_hero::test_three_hit_combo_damages_dummy_and_restores_time_scale` — damage 33, signals [0,1,2], time_scale back to 1
+- `test_hero_health::*` — hurt, i-frames, stagger end, attack cancel, death once
 - `test_hero::test_lane_depth_is_clamped`, `test_jump_rises_and_lands`, `test_cannot_attack_in_air`
 
 ## Related decisions
