@@ -4,6 +4,8 @@ extends TestCase
 const ENEMY_SCENE: String = "res://scenes/enemy.tscn"
 const HERO_SCENE: String = "res://scenes/hero_asahi.tscn"
 const LAND_FRAMES: int = 90
+const FPS: float = 60.0
+const PRE_ACTIVE_MARGIN_FRAMES: int = 6
 
 var hero: Hero
 var enemy: Enemy
@@ -47,6 +49,8 @@ func test_enemy_walks_toward_hero_and_faces_it() -> bool:
 
 
 func test_enemy_stops_beside_hero_and_aligns_lane() -> bool:
+	hero.x_min = hero.position.x  # pinned: the enemy's own swings would knock the hero back
+	hero.x_max = hero.position.x
 	await physics_frames(300)
 	assert_near(enemy.position.x - hero.position.x, Enemy.STOP_DISTANCE_X, 0.15, "stops at melee distance")
 	assert_near(enemy.position.z, hero.position.z, 0.3, "lane aligned")
@@ -95,3 +99,35 @@ func test_ko_emits_once_ignores_hits_and_frees() -> bool:
 	assert_false(is_instance_valid(enemy), "freed after KO")
 	return true
 
+
+## Hero beside the enemy at melee distance, so the enemy starts its swing at once.
+func _start_swing_next_to_hero() -> void:
+	enemy.position = Vector3(1.3, 1.0, 0.0)
+	await wait_until(func() -> bool: return enemy.state == Enemy.State.WINDUP, 60)
+
+
+func test_attack_damages_hero_after_windup_not_before() -> bool:
+	await _start_swing_next_to_hero()
+	assert_eq(enemy.state, Enemy.State.WINDUP, "swing starts in range")
+	await physics_frames(int(enemy.stats.windup * FPS) - PRE_ACTIVE_MARGIN_FRAMES)
+	assert_eq(hero.health, Hero.MAX_HEALTH, "no damage during windup")
+	await wait_until(func() -> bool: return enemy.state == Enemy.State.RECOVER, 90)
+	assert_eq(hero.health, Hero.MAX_HEALTH - enemy.stats.damage, "damage once the swing is active")
+	return true
+
+
+func test_swing_misses_when_hero_steps_away() -> bool:
+	await _start_swing_next_to_hero()
+	hero.position.x -= 4.0
+	assert_true(await wait_until(func() -> bool: return enemy.state == Enemy.State.RECOVER, 120), "swing completes")
+	assert_eq(hero.health, Hero.MAX_HEALTH, "hero out of reach is unharmed")
+	return true
+
+
+func test_hit_during_windup_cancels_swing() -> bool:
+	await _start_swing_next_to_hero()
+	enemy.take_hit(1, Vector3.RIGHT, 0.0, 0.0)
+	assert_eq(enemy.state, Enemy.State.HURT, "interrupted")
+	await physics_frames(int((enemy.stats.windup + enemy.stats.active) * 60.0) + 10)
+	assert_eq(hero.health, Hero.MAX_HEALTH, "cancelled swing never lands")
+	return true

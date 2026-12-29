@@ -6,7 +6,7 @@ extends CharacterBody3D
 signal damaged(enemy: Enemy)
 signal defeated(enemy: Enemy)
 
-enum State { APPROACH, HURT, DEAD }
+enum State { APPROACH, WINDUP, ACTIVE, RECOVER, HURT, DEAD }
 
 const FRICTION: float = 12.0
 const FLASH_TIME: float = 0.12
@@ -17,6 +17,9 @@ const HIT_SQUASH: Vector3 = Vector3(1.1, 0.9, 1.1)
 const KO_TIME: float = 0.9
 const KO_PITCH: float = PI * 0.5
 const KO_FALL_RATE: float = 8.0
+const HITBOX_HEIGHT: float = 1.4
+const HITBOX_DEPTH: float = 1.6
+const ATTACK_Z_TOLERANCE: float = 0.6
 const STOP_DISTANCE_X: float = 1.1
 const Z_TOLERANCE: float = 0.15
 const FACING_THRESHOLD: float = 0.1
@@ -34,8 +37,13 @@ var _flash: float = 0.0
 var _stun_timer: float = 0.0
 var _ko_timer: float = 0.0
 var _overlay: StandardMaterial3D
+var _phase_time: float = 0.0
+var _cooldown: float = 0.0
+var _swing_landed: bool = false
 
 @onready var _visual: Node3D = $Visual
+@onready var _hitbox: Area3D = $Hitbox
+@onready var _hitbox_shape: CollisionShape3D = $Hitbox/HitboxShape
 
 
 func _ready() -> void:
@@ -43,6 +51,9 @@ func _ready() -> void:
 	add_to_group(&"debug_state")
 	add_to_group(&"enemies")
 	health = stats.max_health
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(stats.reach, HITBOX_HEIGHT, HITBOX_DEPTH)
+	_hitbox_shape.shape = box
 	_overlay = StandardMaterial3D.new()
 	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -56,7 +67,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 	match state:
 		State.APPROACH:
-			_update_approach()
+			_update_approach(delta)
+		State.WINDUP, State.ACTIVE, State.RECOVER:
+			_update_swing(delta)
 		State.HURT:
 			_slide_to_rest(delta)
 			_stun_timer -= delta
@@ -89,6 +102,7 @@ func take_hit(damage: int, direction: Vector3, knockback: float, launch: float) 
 	velocity.x = direction.x * knockback
 	if launch > 0.0:
 		velocity.y = launch
+	_end_swing()
 	_flash = FLASH_TIME
 	_visual.scale = HIT_SQUASH
 	damaged.emit(self)
@@ -107,7 +121,8 @@ func _slide_to_rest(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, 0.0, FRICTION * delta)
 
 
-func _update_approach() -> void:
+func _update_approach(delta: float) -> void:
+	_cooldown = maxf(0.0, _cooldown - delta)
 	var hero: Node3D = _find_hero()
 	if hero == null:
 		velocity.x = 0.0
@@ -120,6 +135,62 @@ func _update_approach() -> void:
 	var walk_z: float = signf(to_hero.z) if absf(to_hero.z) > Z_TOLERANCE else 0.0
 	velocity.x = walk_x * stats.move_speed
 	velocity.z = walk_z * stats.move_speed
+	var hero_alive: bool = not (hero is Hero and (hero as Hero).state == Hero.State.DEAD)
+	var in_range: bool = absf(to_hero.x) <= stats.attack_range and absf(to_hero.z) <= ATTACK_Z_TOLERANCE
+	if hero_alive and in_range and _cooldown <= 0.0:
+		_begin_swing()
+
+
+func _begin_swing() -> void:
+	state = State.WINDUP
+	_phase_time = 0.0
+	_swing_landed = false
+	velocity.x = 0.0
+	velocity.z = 0.0
+	_hitbox.position = Vector3(facing * (0.3 + stats.reach * 0.5), 0.1, 0.0)
+
+
+func _update_swing(delta: float) -> void:
+	_phase_time += delta
+	match state:
+		State.WINDUP:
+			if _phase_time >= stats.windup:
+				_enter_phase(State.ACTIVE)
+				_hitbox.monitoring = true
+		State.ACTIVE:
+			velocity.x = facing * stats.lunge_speed
+			_check_hero_hit()
+			if _phase_time >= stats.active:
+				_hitbox.monitoring = false
+				_enter_phase(State.RECOVER)
+		State.RECOVER:
+			_slide_to_rest(delta)
+			if _phase_time >= stats.recovery:
+				_end_swing()
+
+
+func _enter_phase(next: State) -> void:
+	state = next
+	_phase_time = 0.0
+
+
+func _check_hero_hit() -> void:
+	if _swing_landed:
+		return
+	for area: Area3D in _hitbox.get_overlapping_areas():
+		var victim: Node = area.get_parent()
+		if victim.has_method("take_hit"):
+			_swing_landed = true
+			victim.take_hit(stats.damage, Vector3(facing, 0.0, 0.0), stats.knockback, 0.0)
+			return
+
+
+## Leaves any swing phase: hitbox off, cooldown started. Safe to call when not swinging.
+func _end_swing() -> void:
+	_hitbox.set_deferred("monitoring", false)
+	if state in [State.WINDUP, State.ACTIVE, State.RECOVER]:
+		_cooldown = stats.cooldown
+		state = State.APPROACH
 
 
 func _find_hero() -> Node3D:
