@@ -128,6 +128,75 @@ func test_hit_during_windup_cancels_swing() -> bool:
 	await _start_swing_next_to_hero()
 	enemy.take_hit(1, Vector3.RIGHT, 0.0, 0.0)
 	assert_eq(enemy.state, Enemy.State.HURT, "interrupted")
+	assert_false(enemy.is_in_group(&"attacking"), "attack slot freed")
 	await physics_frames(int((enemy.stats.windup + enemy.stats.active) * 60.0) + 10)
 	assert_eq(hero.health, Hero.MAX_HEALTH, "cancelled swing never lands")
 	return true
+
+
+func test_hit_during_active_turns_hitbox_off_and_starts_cooldown() -> bool:
+	await _start_swing_next_to_hero()
+	await wait_until(func() -> bool: return enemy.state == Enemy.State.ACTIVE, 90)
+	enemy.take_hit(1, Vector3.RIGHT, 0.0, 0.0)
+	await physics_frames(int(enemy.stats.stun_time * FPS) + 10)
+	assert_eq(enemy.state, Enemy.State.APPROACH, "cooldown running, not swinging again yet")
+	assert_false(enemy.get_node("Hitbox").monitoring, "hitbox off")
+	assert_false(enemy.is_in_group(&"attacking"), "slot freed when hit during the swing")
+	return true
+
+
+func test_windup_leans_back_as_telegraph() -> bool:
+	await _start_swing_next_to_hero()
+	await physics_frames(8)
+	assert_lt((enemy.get_node("Visual") as Node3D).rotation.z, -0.05, "leans back while winding up")
+	assert_true(enemy.is_in_group(&"attacking"), "holds an attack slot")
+	return true
+
+
+## Four enemies all start inside swing range (two per side, 1 m apart in Z so bodies do not overlap).
+func _surround_hero() -> Array[Enemy]:
+	hero.health = 1000
+	hero.x_min = hero.position.x
+	hero.x_max = hero.position.x
+	var ring: Array[Enemy] = [enemy]
+	enemy.position = Vector3(1.3, 1.0, 0.5)
+	for at: Vector3 in [Vector3(1.3, 1.0, -0.5), Vector3(-1.3, 1.0, 0.5), Vector3(-1.3, 1.0, -0.5)]:
+		ring.append(_place(ENEMY_SCENE, at) as Enemy)
+	return ring
+
+
+func test_at_most_two_enemies_attack_at_once() -> bool:
+	_surround_hero()
+	var most: int = 0
+	for _i: int in 300:
+		await physics_frames(1)
+		most = maxi(most, get_tree().get_nodes_in_group(&"attacking").size())
+	assert_eq(most, 2, "exactly two attackers at the peak, never more")
+	return true
+
+
+func test_held_back_enemies_get_a_turn() -> bool:
+	var ring: Array[Enemy] = _surround_hero()
+	await physics_frames(2)
+	var waiting: int = ring.filter(func(e: Enemy) -> bool: return e.state == Enemy.State.APPROACH).size()
+	assert_eq(waiting, 2, "two enemies hold back while two take the slots")
+	var swung: Dictionary = {}
+	for _i: int in 900:
+		await physics_frames(1)
+		for e: Enemy in ring:
+			if e.state == Enemy.State.WINDUP:
+				swung[e] = true
+	assert_eq(swung.size(), 4, "every enemy eventually gets a slot")
+	return true
+
+
+func test_slot_is_released_on_lethal_hit_and_after_a_full_swing() -> bool:
+	await _start_swing_next_to_hero()
+	enemy.take_hit(enemy.stats.max_health + 1, Vector3.RIGHT, 0.0, 0.0)
+	assert_false(enemy.is_in_group(&"attacking"), "slot freed on KO")
+	var other: Enemy = _place(ENEMY_SCENE, Vector3(1.3, 1.0, 0.0)) as Enemy
+	await wait_until(func() -> bool: return other.state == Enemy.State.RECOVER, 120)
+	await wait_until(func() -> bool: return other.state == Enemy.State.APPROACH, 120)
+	assert_false(other.is_in_group(&"attacking"), "slot freed after a full swing")
+	return true
+

@@ -20,6 +20,12 @@ const KO_FALL_RATE: float = 8.0
 const HITBOX_HEIGHT: float = 1.4
 const HITBOX_DEPTH: float = 1.6
 const ATTACK_Z_TOLERANCE: float = 0.6
+const MAX_ATTACKERS: int = 2
+const HOLD_DISTANCE_X: float = 3.0
+const LEAN_BACK: float = -0.35
+const LEAN_FORWARD: float = 0.25
+const LEAN_RATE: float = 14.0
+const TELEGRAPH_COLOR: Color = Color(1.0, 0.85, 0.1, 0.45)
 const STOP_DISTANCE_X: float = 1.1
 const Z_TOLERANCE: float = 0.15
 const FACING_THRESHOLD: float = 0.1
@@ -85,13 +91,26 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	_visual.scale = _visual.scale.lerp(Vector3.ONE, clampf(SQUASH_RECOVERY * delta, 0.0, 1.0))
 	_flash = maxf(0.0, _flash - delta)
-	_overlay.albedo_color.a = FLASH_MAX_ALPHA * _flash / FLASH_TIME
+	if state == State.WINDUP:
+		_overlay.albedo_color = TELEGRAPH_COLOR
+	else:
+		_overlay.albedo_color = Color(HIT_COLOR, FLASH_MAX_ALPHA * _flash / FLASH_TIME)
 	if state != State.DEAD:
+		_visual.rotation.z = lerpf(_visual.rotation.z, _lean_target(), clampf(LEAN_RATE * delta, 0.0, 1.0))
 		return
 	_visual.rotation.z = move_toward(_visual.rotation.z, -KO_PITCH, KO_FALL_RATE * delta)
 	_ko_timer -= delta
 	if _ko_timer <= 0.0:
 		queue_free()
+
+
+func _lean_target() -> float:
+	match state:
+		State.WINDUP:
+			return LEAN_BACK
+		State.ACTIVE:
+			return LEAN_FORWARD
+	return 0.0
 
 
 ## Same contract as Hero.take_hit and TrainingDummy.take_hit.
@@ -131,17 +150,24 @@ func _update_approach(delta: float) -> void:
 	var to_hero: Vector3 = hero.global_position - global_position
 	if absf(to_hero.x) > FACING_THRESHOLD:
 		facing = signf(to_hero.x)
-	var walk_x: float = signf(to_hero.x) if absf(to_hero.x) > STOP_DISTANCE_X else 0.0
+	var slot_free: bool = _attack_slot_free()
+	var stop_x: float = STOP_DISTANCE_X if slot_free else HOLD_DISTANCE_X
+	var walk_x: float = signf(to_hero.x) if absf(to_hero.x) > stop_x else 0.0
 	var walk_z: float = signf(to_hero.z) if absf(to_hero.z) > Z_TOLERANCE else 0.0
 	velocity.x = walk_x * stats.move_speed
 	velocity.z = walk_z * stats.move_speed
 	var hero_alive: bool = not (hero is Hero and (hero as Hero).state == Hero.State.DEAD)
 	var in_range: bool = absf(to_hero.x) <= stats.attack_range and absf(to_hero.z) <= ATTACK_Z_TOLERANCE
-	if hero_alive and in_range and _cooldown <= 0.0:
+	if hero_alive and in_range and slot_free and _cooldown <= 0.0:
 		_begin_swing()
 
 
+func _attack_slot_free() -> bool:
+	return get_tree().get_nodes_in_group(&"attacking").size() < MAX_ATTACKERS
+
+
 func _begin_swing() -> void:
+	add_to_group(&"attacking")
 	state = State.WINDUP
 	_phase_time = 0.0
 	_swing_landed = false
@@ -188,6 +214,7 @@ func _check_hero_hit() -> void:
 ## Leaves any swing phase: hitbox off, cooldown started. Safe to call when not swinging.
 func _end_swing() -> void:
 	_hitbox.set_deferred("monitoring", false)
+	remove_from_group(&"attacking")
 	if state in [State.WINDUP, State.ACTIVE, State.RECOVER]:
 		_cooldown = stats.cooldown
 		state = State.APPROACH
