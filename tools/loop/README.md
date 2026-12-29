@@ -32,7 +32,7 @@ No Edge? Set `web.channel` to `chrome`, or to `chromium` after `npx playwright i
 | fast | compile check, unit tests | 1 s |
 | code | Godot version, import, compile, unit tests, 300-frame smoke boot with log scan | 4 s |
 | asset | import, per spec: Blender validation + previews (exist, newer than GLB) + contact sheet; Godot asset tests | 9 s |
-| web | import, debug + release export, artifact checks, each plan in `web.plans` | 40 s |
+| web | import, debug + release export, artifact checks, each plan in `web.plans` (4 plans) | 190 s |
 | full | code + asset + web | 55 s |
 | harness | the runner, compile check, asset validator and playtest runner each FAIL on a fixture; then real suites | 8 s |
 

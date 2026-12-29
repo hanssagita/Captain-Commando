@@ -20,7 +20,7 @@ Any agent (Claude Code, Codex, Cursor, …) follows this file. Loop rules: `LOOP
 | Inner-loop check (~1 s) | `python tools/loop/verify_gate.py --tier fast` |
 | Gameplay gate (~4 s) | `python tools/loop/verify_gate.py --tier code` |
 | Asset gate (~9 s) | `python tools/loop/verify_gate.py --tier asset` |
-| Web gate: export + browser (~40 s) | `python tools/loop/verify_gate.py --tier web` |
+| Web gate: export + browser (~190 s) | `python tools/loop/verify_gate.py --tier web` |
 | Everything | `python tools/loop/verify_gate.py --tier full` |
 | Prove the checkers can fail | `python tools/loop/verify_gate.py --tier harness` |
 | Start / verify / finish a loop | `python tools/loop/run_loop.py start --loop L1 --goal "..."` · `verify` · `status` · `finish --commit` · `abort --reason "..."` |
