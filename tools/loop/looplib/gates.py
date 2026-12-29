@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import socket
 import subprocess
 import sys
@@ -11,7 +12,7 @@ from pathlib import Path
 from typing import Iterator
 
 from . import diff_budget
-from .config import LOOP_DIR, ROOT, Toolchain
+from .config import LOOP_DIR, ROOT, SetupError, Toolchain
 from .proc import StepResult, error_lines, rel, run, tail
 
 SPEC_DIR = ROOT / "assets" / "specs"
@@ -23,14 +24,15 @@ class Gate:
 
     def __init__(self, tc: Toolchain, evidence: Path) -> None:
         self.tc = tc
-        self.evidence = evidence
+        self.evidence = evidence.resolve()
+        self.evidence.mkdir(parents=True, exist_ok=True)
         self.patterns: list[str] = tc.raw["log_error_patterns"]
         self.ignore: list[str] = tc.raw["log_ignore"]
 
     # ---------- Godot ----------
     def _godot(self, name: str, args: list[str], timeout: float = 180, scan: bool = True,
                expect_code: int = 0) -> StepResult:
-        done = run([self.tc.godot, "--headless", "--path", str(ROOT), *args], self.evidence / f"{name}.log", timeout)
+        done = run([self.tc.require("godot"), "--headless", "--path", str(ROOT), *args], self.evidence / f"{name}.log", timeout)
         errors = error_lines(done.output, self.patterns, self.ignore) if scan else []
         ok = done.code == expect_code and not errors and not done.timed_out
         detail = "" if ok else (f"exit {done.code} (expected {expect_code})\n" if done.code != expect_code else "") \
@@ -38,7 +40,7 @@ class Gate:
         return StepResult(name, ok, done.seconds, detail, rel(done.log))
 
     def godot_version(self) -> StepResult:
-        done = run([self.tc.godot, "--headless", "--version"], self.evidence / "godot_version.log", 30)
+        done = run([self.tc.require("godot"), "--headless", "--version"], self.evidence / "godot_version.log", 30)
         want = self.tc.raw["godot"]["version_prefix"]
         ok = done.code == 0 and done.output.strip().startswith(want)
         return StepResult("godot_version", ok, done.seconds, "" if ok else f"want {want}.x, got {done.output.strip()}",
@@ -97,10 +99,17 @@ class Gate:
     def playtest(self, plan: str) -> StepResult:
         web = self.tc.raw["web"]
         out = self.evidence / f"playtest_{Path(plan).stem}"
+        try:
+            scale = float(os.environ.get("CC_PLAYTEST_TIMEOUT_SCALE") or "1")
+        except ValueError as exc:
+            raise SetupError(f"CC_PLAYTEST_TIMEOUT_SCALE must be a positive number: {exc}") from exc
+        if scale <= 0:
+            raise SetupError("CC_PLAYTEST_TIMEOUT_SCALE must be a positive number")
         with serve(ROOT / web["debug_dir"], web["host"], web["port"]) as url:
-            done = run([self.tc.node, str(WEB_DIR / "playtest.mjs"), "--url", url, "--plan", str(WEB_DIR / "plans" / plan),
-                        "--out", str(out), "--channel", web["channel"]], self.evidence / f"playtest_{Path(plan).stem}.log",
-                       240, cwd=WEB_DIR)
+            done = run([self.tc.require("node"), str(WEB_DIR / "playtest.mjs"), "--url", url, "--plan", str(WEB_DIR / "plans" / plan),
+                        "--out", str(out), "--channel", self.tc.web_channel, "--timeout-scale", str(scale)],
+                       self.evidence / f"playtest_{Path(plan).stem}.log",
+                       int(240 * max(1.0, scale)), cwd=WEB_DIR)
         report = out / "report.json"
         data = json.loads(report.read_text(encoding="utf-8")) if report.is_file() else {}
         ok = done.code == 0 and data.get("passed") is True
@@ -114,7 +123,7 @@ class Gate:
 
     def blender_validate(self, spec: Path) -> StepResult:
         report = self.evidence / f"asset_{spec.stem}.json"
-        done = run([self.tc.blender, "-b", "--factory-startup", "--python-exit-code", "2", "--python",
+        done = run([self.tc.require("blender"), "-b", "--factory-startup", "--python-exit-code", "2", "--python",
                     str(ROOT / "blender" / "validate_asset.py"), "--", "--spec", str(spec), "--report", str(report)],
                    self.evidence / f"asset_{spec.stem}.log", 300)
         fails = [ln for ln in done.output.splitlines() if ln.startswith(("[FAIL]", "[SETUP]"))]

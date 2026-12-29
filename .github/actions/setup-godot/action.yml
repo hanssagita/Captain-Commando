@@ -1,0 +1,85 @@
+name: Setup Godot
+description: Install and cache Godot Linux x86_64 headless binary and optional Web export templates.
+
+inputs:
+  version:
+    description: Godot release tag (e.g. 4.8-stable)
+    required: false
+    default: '4.8-stable'
+  template-dir-name:
+    description: Export templates directory name under ~/.local/share/godot/export_templates/
+    required: false
+    default: '4.8.stable'
+  install-web-templates:
+    description: Whether to install single-threaded Web export templates (debug + release)
+    required: false
+    default: 'false'
+
+outputs:
+  godot-path:
+    description: Path to the installed Godot executable
+    value: ${{ steps.export-env.outputs.godot-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Cache Godot binary
+      id: cache-godot
+      uses: actions/cache@v6
+      with:
+        path: ~/.local/bin/godot-${{ inputs.version }}
+        key: godot-linux-x86_64-${{ inputs.version }}
+
+    - name: Download Godot binary
+      if: steps.cache-godot.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$HOME/.local/bin"
+        TMP_DIR="$(mktemp -d)"
+        trap 'rm -rf "$TMP_DIR"' EXIT
+        URL="https://github.com/godotengine/godot-builds/releases/download/${{ inputs.version }}/Godot_v${{ inputs.version }}_linux.x86_64.zip"
+        echo "Downloading $URL"
+        curl -fSL "$URL" -o "$TMP_DIR/godot.zip"
+        unzip -q "$TMP_DIR/godot.zip" -d "$TMP_DIR"
+        mv "$TMP_DIR/Godot_v${{ inputs.version }}_linux.x86_64" "$HOME/.local/bin/godot-${{ inputs.version }}"
+        chmod +x "$HOME/.local/bin/godot-${{ inputs.version }}"
+
+    - name: Cache Web export templates
+      if: inputs.install-web-templates == 'true'
+      id: cache-templates
+      uses: actions/cache@v6
+      with:
+        path: ~/.local/share/godot/export_templates/${{ inputs.template-dir-name }}
+        key: godot-web-templates-${{ inputs.version }}
+
+    - name: Download and extract Web export templates
+      if: inputs.install-web-templates == 'true' && steps.cache-templates.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${{ inputs.template-dir-name }}"
+        mkdir -p "$TEMPLATE_DIR"
+        TMP_DIR="$(mktemp -d)"
+        trap 'rm -rf "$TMP_DIR"' EXIT
+        URL="https://github.com/godotengine/godot-builds/releases/download/${{ inputs.version }}/Godot_v${{ inputs.version }}_export_templates.tpz"
+        echo "Downloading $URL"
+        curl -fSL "$URL" -o "$TMP_DIR/templates.tpz"
+        unzip -j -o "$TMP_DIR/templates.tpz" \
+          "templates/web_nothreads_release.zip" \
+          "templates/web_nothreads_debug.zip" \
+          "templates/version.txt" \
+          -d "$TEMPLATE_DIR"
+        ls -lh "$TEMPLATE_DIR"
+
+    - name: Configure Godot environment
+      id: export-env
+      shell: bash
+      run: |
+        set -euo pipefail
+        GODOT_BIN="$HOME/.local/bin/godot-${{ inputs.version }}"
+        ln -sf "$GODOT_BIN" "$HOME/.local/bin/godot"
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+        echo "CC_GODOT=$GODOT_BIN" >> "$GITHUB_ENV"
+        echo "godot-path=$GODOT_BIN" >> "$GITHUB_OUTPUT"
+        "$GODOT_BIN" --headless --version

@@ -1,0 +1,21 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(ci)
+
+  - package-ecosystem: npm
+    directory: /tools/loop/web
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        update-types:
+          - minor
+          - patch
+    commit-message:
+      prefix: chore(harness)

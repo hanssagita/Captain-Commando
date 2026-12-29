@@ -6,7 +6,7 @@
     {"until": {"path": "Hero.on_floor", "op": "==", "value": true}},
     {"capture": "01_boot"},
     {"down": "KeyD"},
-    {"until": {"path": "Hero.x", "op": ">", "value": 0.5}, "timeoutMs": 6000},
+    {"until": {"path": "Hero.x", "op": ">", "value": 0.5}, "timeoutMs": 20000},
     {"up": "KeyD"},
     {"expect": [{"path": "Hero.facing", "op": "==", "value": 1}]},
     {"down": "KeyD", "note": "walk to the first screen lock (x=10)"},

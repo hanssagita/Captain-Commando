@@ -1,0 +1,43 @@
+name: Playtest Feedback
+description: Share feedback after playing the live GitHub Pages build on desktop or mobile.
+title: "[Playtest]: "
+labels: ["playtest"]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device & Browser
+      placeholder: "e.g., Pixel 8 / Chrome (landscape), MacBook / Safari"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: controls
+    attributes:
+      label: How did the controls feel?
+      options:
+        - Great — responsive and comfortable
+        - Okay — minor awkwardness
+        - Rough — hard to move, jump, or attack reliably
+    validations:
+      required: true
+
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Combat Difficulty
+      options:
+        - Too easy
+        - Just right
+        - Too hard / punishing
+        - Couldn't finish / hit a blocker
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: What felt great vs. what felt frustrating?
+      description: Feel free to mention frame rate, load time, camera framing, hit feedback, enemy telegraphs, or mobile button sizing.
+    validations:
+      required: true

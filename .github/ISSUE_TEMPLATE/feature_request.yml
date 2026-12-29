@@ -1,0 +1,42 @@
+name: Feature Request
+description: Propose a new gameplay mechanic, character, shader, audio feature, or tooling improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gameplay / Combat / AI
+        - 3D Art / Rigging / Animation (Blender)
+        - Shaders / Visuals / Lighting
+        - Audio / SFX / Music
+        - UI / HUD / Mobile Touch Controls
+        - CI / CD / Documentation / Tooling
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: What would you like to add or improve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Proposed Acceptance Criteria
+      description: How will we know it's done and working? (Tests, visual check, playtest behavior, etc.)
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'm interested in opening a PR for this feature.
+        - label: My proposal uses original content only (no names, characters, or art from existing games).

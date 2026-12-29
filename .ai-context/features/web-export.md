@@ -16,6 +16,8 @@
 - Release builds do not publish DebugBridge state, so playtests must target `build/web-debug`.
 - Headless Edge renders through SwiftShader: boot ~3.3 s, ~5 fps. Correct, but useless for performance; use `--headed` or a phone.
 - Baseline 2026-12-29: wasm ~32 MB (engine), pck small. Brotli/gzip on the host cuts the wasm to about a quarter.
+- GitHub Pages deployment (`.github/workflows/deploy-pages.yml`, ADR 011): pushes to `main` (excluding docs/templates) and `workflow_dispatch` run `--tier fast`, export release `Web`, validate via `Gate.web_artifacts()`, delete any stray `*.import` files created inside `build/web/`, write `build/web/.nojekyll`, and deploy via `actions/deploy-pages@v5`.
+- Because `build/` has no `.gdignore`, local `--import` runs after an export can drop `*.png.import` files inside `build/web/`; staging removes them before Pages upload.
 
 ## Related decisions
-- [[001-compatibility-renderer]], [[002-single-threaded-web-export]], [[006-debug-bridge-state-protocol]]
+- [[001-compatibility-renderer]], [[002-single-threaded-web-export]], [[006-debug-bridge-state-protocol]], [[011-ci-cd-and-github-pages]]

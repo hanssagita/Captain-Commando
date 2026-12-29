@@ -1,0 +1,402 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  GODOT_VERSION: '4.8-stable'
+  GODOT_TEMPLATE_DIR: '4.8.stable'
+  BLENDER_VERSION: '5.3.1'
+  BLENDER_SERIES: '5.3'
+
+jobs:
+  detect-changes:
+    name: Detect changed areas
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      asset: ${{ steps.filter.outputs.asset }}
+      web: ${{ steps.filter.outputs.web }}
+      harness: ${{ steps.filter.outputs.harness }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: filter
+        shell: bash
+        run: |
+          set -euo pipefail
+          code=false
+          asset=false
+          web=false
+          harness=false
+
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            code=true; asset=true; web=true; harness=true
+          else
+            if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+              BASE="${{ github.event.pull_request.base.sha }}"
+              HEAD="${{ github.sha }}"
+            else
+              BASE="${{ github.event.before }}"
+              HEAD="${{ github.sha }}"
+            fi
+
+            if [[ -z "$BASE" || "$BASE" == "0000000000000000000000000000000000000000" ]] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+              echo "Base commit unavailable; running all gates."
+              code=true; asset=true; web=true; harness=true
+            else
+              CHANGED="$(git diff --name-only "$BASE" "$HEAD")"
+              echo "Changed files:"
+              echo "$CHANGED"
+
+              while IFS= read -r file; do
+                [[ -z "$file" ]] && continue
+                case "$file" in
+                  .github/workflows/ci.yml|.github/actions/setup-godot/*)
+                    code=true; asset=true; web=true; harness=true ;;
+                  scripts/*|scenes/*|tests/unit/*|project.godot|icon.svg|icon.svg.import)
+                    code=true; web=true ;;
+                  blender/*|assets/*|tests/asset/*)
+                    asset=true; web=true ;;
+                  export_presets.cfg)
+                    web=true ;;
+                  tools/loop/web/*)
+                    web=true; harness=true ;;
+                  tools/loop/*|tests/framework/*|tests/tools/*|tests/run_tests.gd)
+                    code=true; harness=true ;;
+                esac
+              done <<< "$CHANGED"
+            fi
+          fi
+
+          {
+            echo "code=$code"
+            echo "asset=$asset"
+            echo "web=$web"
+            echo "harness=$harness"
+          } >> "$GITHUB_OUTPUT"
+          echo "Outputs: code=$code asset=$asset web=$web harness=$harness"
+
+  code-gate:
+    name: Code gate (Godot compile + unit tests + smoke)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          template-dir-name: ${{ env.GODOT_TEMPLATE_DIR }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Run code verification gate
+        run: python3 tools/loop/verify_gate.py --tier code
+
+      - name: Upload code gate evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidence-code
+          path: build/evidence/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  asset-gate:
+    name: Asset gate (Blender specs + Godot asset tests)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.asset == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          template-dir-name: ${{ env.GODOT_TEMPLATE_DIR }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Install contact sheet dependencies
+        run: python3 -m pip install "Pillow>=10,<14" "numpy>=1.26"
+
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libglu1-mesa libx11-6 libxi6 libxfixes3 libxrender1 libxkbcommon0 libxxf86vm1 libsm6
+
+      - name: Cache Blender
+        id: cache-blender
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/opt/blender-${{ env.BLENDER_VERSION }}
+          key: blender-linux-x64-${{ env.BLENDER_VERSION }}
+
+      - name: Download Blender
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          URL="https://download.blender.org/release/Blender${{ env.BLENDER_SERIES }}/blender-${{ env.BLENDER_VERSION }}-linux-x64.tar.xz"
+          echo "Downloading $URL"
+          curl -fSL "$URL" -o "$TMP_DIR/blender.tar.xz"
+          tar -xf "$TMP_DIR/blender.tar.xz" -C "$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}" --strip-components=1
+
+      - name: Configure Blender environment
+        run: |
+          echo "CC_BLENDER=$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}/blender" >> "$GITHUB_ENV"
+          "$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}/blender" --version | head -n 2
+
+      - name: Run asset verification gate
+        run: python3 tools/loop/verify_gate.py --tier asset
+
+      - name: Upload asset evidence and contact sheets
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidence-asset
+          path: build/evidence/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  web-build:
+    name: Web build (debug + release + artifact check)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          template-dir-name: ${{ env.GODOT_TEMPLATE_DIR }}
+          install-web-templates: 'true'
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Import, export debug + release, and check web artifacts
+        run: |
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "tools/loop")
+          from looplib import config
+          from looplib.gates import Gate
+          gate = Gate(config.load(), config.EVIDENCE_DIR / "web-build")
+          for step in (
+              gate.godot_import,
+              lambda: gate.export(debug=True),
+              lambda: gate.export(debug=False),
+              gate.web_artifacts,
+          ):
+              res = step()
+              mark = "PASS" if res.ok else "FAIL"
+              print(f"[{mark}] {res.name} ({res.seconds:.1f}s) {res.data or ''}", flush=True)
+              if not res.ok:
+                  print(res.detail, flush=True)
+                  sys.exit(1)
+          PY
+
+      - name: Upload debug web build for parallel playtests
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-debug-build
+          path: build/web-debug/
+          retention-days: 1
+
+      - name: Upload web build evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidence-web-build
+          path: build/evidence/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  web-playtest:
+    name: Web playtest (${{ matrix.plan }})
+    needs: web-build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        plan: [smoke, touch, stage_end, stage_fight]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: web-debug-build
+          path: build/web-debug
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/loop/web/package-lock.json
+
+      - name: Install Playwright harness dependencies
+        working-directory: tools/loop/web
+        run: npm ci
+
+      - name: Cache Playwright Chromium browser
+        id: cache-playwright
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ hashFiles('tools/loop/web/package-lock.json') }}
+
+      - name: Install Playwright Chromium and OS deps
+        working-directory: tools/loop/web
+        run: |
+          if [[ "${{ steps.cache-playwright.outputs.cache-hit }}" == "true" ]]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+
+      - name: Run playtest plan (${{ matrix.plan }}.json)
+        env:
+          CC_WEB_CHANNEL: chromium
+          CC_PLAYTEST_TIMEOUT_SCALE: '2.5'
+          PLAN: ${{ matrix.plan }}.json
+        run: |
+          python3 - <<'PY'
+          import os, sys
+          from pathlib import Path
+          sys.path.insert(0, "tools/loop")
+          from looplib import config
+          from looplib.gates import Gate
+          plan = os.environ["PLAN"]
+          gate = Gate(config.load(), config.EVIDENCE_DIR / f"web-{Path(plan).stem}")
+          res = gate.playtest(plan)
+          mark = "PASS" if res.ok else "FAIL"
+          print(f"[{mark}] {res.name} ({res.seconds:.1f}s) {res.data or ''}", flush=True)
+          if not res.ok:
+              print(res.detail, flush=True)
+              sys.exit(1)
+          PY
+
+      - name: Upload web playtest evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidence-web-${{ matrix.plan }}
+          path: build/evidence/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  harness-gate:
+    name: Harness self-test (negative fixtures)
+    needs: detect-changes
+    if: needs.detect-changes.outputs.harness == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          template-dir-name: ${{ env.GODOT_TEMPLATE_DIR }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tools/loop/web/package-lock.json
+
+      - name: Install Playwright harness dependencies
+        working-directory: tools/loop/web
+        run: npm ci
+
+      - name: Install Blender runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libglu1-mesa libx11-6 libxi6 libxfixes3 libxrender1 libxkbcommon0 libxxf86vm1 libsm6
+
+      - name: Cache Blender
+        id: cache-blender
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/opt/blender-${{ env.BLENDER_VERSION }}
+          key: blender-linux-x64-${{ env.BLENDER_VERSION }}
+
+      - name: Download Blender
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}"
+          TMP_DIR="$(mktemp -d)"
+          trap 'rm -rf "$TMP_DIR"' EXIT
+          URL="https://download.blender.org/release/Blender${{ env.BLENDER_SERIES }}/blender-${{ env.BLENDER_VERSION }}-linux-x64.tar.xz"
+          curl -fSL "$URL" -o "$TMP_DIR/blender.tar.xz"
+          tar -xf "$TMP_DIR/blender.tar.xz" -C "$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}" --strip-components=1
+
+      - name: Configure Blender environment
+        run: echo "CC_BLENDER=$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}/blender" >> "$GITHUB_ENV"
+
+      - name: Run harness verification gate
+        run: python3 tools/loop/verify_gate.py --tier harness
+
+      - name: Upload harness evidence on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidence-harness
+          path: build/evidence/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  ci-status:
+    name: CI Status
+    if: always()
+    needs: [detect-changes, code-gate, asset-gate, web-build, web-playtest, harness-gate]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify all triggered jobs succeeded
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          results = json.loads(os.environ["RESULTS"])
+          print("Upstream job results:", results)
+          bad = [r for r in results if r in ("failure", "cancelled")]
+          if bad:
+              sys.exit(f"CI failed because upstream job results included: {bad}")
+          print("All triggered CI checks passed (skipped jobs ignored).")
+          PY

@@ -86,7 +86,7 @@ def harness_steps(gate: Gate) -> list[Callable[[], StepResult]]:
                           "" if not step.ok else "Blender validator passed an impossible spec", step.log)
 
     def plan_must_fail() -> StepResult:
-        done = run([gate.tc.node, str(config.LOOP_DIR / "web" / "playtest.mjs"), "--url", "http://127.0.0.1:9/index.html",
+        done = run([gate.tc.require("node"), str(config.LOOP_DIR / "web" / "playtest.mjs"), "--url", "http://127.0.0.1:9/index.html",
                     "--plan", str(fixtures / "bad_plan.json"), "--out", str(gate.evidence / "selftest_bad_plan")],
                    gate.evidence / "selftest_bad_plan.log", 60, cwd=config.LOOP_DIR / "web")
         ok = done.code == EXIT_SETUP
@@ -97,7 +97,7 @@ def harness_steps(gate: Gate) -> list[Callable[[], StepResult]]:
         def check() -> StepResult:
             plan = gate.evidence / f"selftest_{label}_plan.json"  # written here, not a fixture
             plan.write_text(json.dumps(body), encoding="utf-8")
-            done = run([gate.tc.node, str(config.LOOP_DIR / "web" / "playtest.mjs"), "--url", "http://127.0.0.1:9/index.html",
+            done = run([gate.tc.require("node"), str(config.LOOP_DIR / "web" / "playtest.mjs"), "--url", "http://127.0.0.1:9/index.html",
                         "--plan", str(plan), "--out", str(gate.evidence / f"selftest_{label}")],
                        gate.evidence / f"selftest_{label}.log", 60, cwd=config.LOOP_DIR / "web")
             ok = done.code == EXIT_SETUP
@@ -143,7 +143,11 @@ def main() -> int:
     results: list[StepResult] = []
     start = time.monotonic()
     for step in steps:
-        result = step()
+        try:
+            result = step()
+        except config.SetupError as exc:
+            print(f"[SETUP] {exc}")
+            return EXIT_SETUP
         results.append(result)
         if not args.json:
             mark = "PASS" if result.ok else "FAIL"

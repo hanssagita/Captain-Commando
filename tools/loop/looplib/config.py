@@ -1,9 +1,11 @@
 """Load tools/loop/toolchain.json and resolve tool paths for this machine."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import shutil
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -25,7 +27,15 @@ class Toolchain:
     blender: str
     node: str
     venv_python: str
+    web_channel: str
     raw: dict[str, Any]
+
+    def require(self, tool: str) -> str:
+        path = getattr(self, tool, "")
+        if not path:
+            env = {"godot": "CC_GODOT", "blender": "CC_BLENDER", "node": "CC_NODE"}.get(tool, "")
+            raise SetupError(f"{tool} not found: set {env} or fix tools/loop/toolchain.json")
+        return path
 
     def loop(self, loop_id: str) -> dict[str, Any]:
         loops = self.raw["loops"]
@@ -34,26 +44,43 @@ class Toolchain:
         return loops[loop_id]
 
 
-def _resolve(env_var: str, configured: str, fallback_name: str) -> str:
-    candidate = os.environ.get(env_var) or configured
-    if candidate and Path(candidate).is_file():
-        return candidate
-    found = shutil.which(candidate) if candidate else None
-    found = found or shutil.which(fallback_name)
-    if not found:
-        raise SetupError(f"{fallback_name} not found: set {env_var} or fix tools/loop/toolchain.json")
-    return found
+def _find_tool(env_var: str, configured: str, fallback_name: str) -> str:
+    override = os.environ.get(env_var)
+    if override:
+        if Path(override).is_file():
+            return override
+        return shutil.which(override) or ""
+    if configured and Path(configured).is_file():
+        return configured
+    found = shutil.which(configured) if configured else None
+    return found or shutil.which(fallback_name) or ""
+
+
+def _find_venv_python(configured: str) -> str:
+    override = os.environ.get("CC_PYTHON_VENV")
+    if override:
+        return override if Path(override).is_file() else ""
+    candidates = [
+        ROOT / configured if configured else None,
+        LOOP_DIR / ".venv" / "bin" / "python",
+    ]
+    for candidate in candidates:
+        if candidate and candidate.is_file():
+            return str(candidate)
+    if importlib.util.find_spec("PIL") is not None:
+        return sys.executable
+    return ""
 
 
 def load() -> Toolchain:
     if not CONFIG_PATH.is_file():
         raise SetupError(f"missing {CONFIG_PATH}")
     raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    venv = ROOT / raw.get("python_venv", "")
     return Toolchain(
-        godot=_resolve("CC_GODOT", raw["godot"]["path"], "godot"),
-        blender=_resolve("CC_BLENDER", raw["blender"]["path"], "blender"),
-        node=_resolve("CC_NODE", raw.get("node", "node"), "node"),
-        venv_python=str(venv) if venv.is_file() else "",
+        godot=_find_tool("CC_GODOT", raw["godot"]["path"], "godot"),
+        blender=_find_tool("CC_BLENDER", raw["blender"]["path"], "blender"),
+        node=_find_tool("CC_NODE", raw.get("node", "node"), "node"),
+        venv_python=_find_venv_python(raw.get("python_venv", "")),
+        web_channel=os.environ.get("CC_WEB_CHANNEL") or raw["web"]["channel"],
         raw=raw,
     )

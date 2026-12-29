@@ -1,0 +1,99 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.ai-context/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/dependabot.yml'
+      - '.github/CODEOWNERS'
+      - 'LICENSE'
+      - '.gitignore'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: '4.8-stable'
+  GODOT_TEMPLATE_DIR: '4.8.stable'
+
+jobs:
+  build:
+    name: Build Godot Web Export
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          template-dir-name: ${{ env.GODOT_TEMPLATE_DIR }}
+          install-web-templates: 'true'
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Import Godot project
+        run: |
+          "$CC_GODOT" --headless --path . --import
+
+      - name: Run fast gate (compile + unit tests)
+        run: python3 tools/loop/verify_gate.py --tier fast
+
+      - name: Export release Web build
+        run: |
+          set -euo pipefail
+          rm -rf build/web
+          mkdir -p build/web
+          "$CC_GODOT" --headless --path . --export-release "Web" "build/web/index.html"
+
+      - name: Validate release Web artifacts
+        run: |
+          python3 - <<'PY'
+          import sys
+          from pathlib import Path
+          sys.path.insert(0, "tools/loop")
+          from looplib import config
+          from looplib.gates import Gate
+          gate = Gate(config.load(), config.EVIDENCE_DIR / "pages-check")
+          res = gate.web_artifacts()
+          print(res.as_dict())
+          if not res.ok:
+              sys.exit(res.detail)
+          PY
+
+      - name: Stage clean GitHub Pages artifact
+        run: |
+          set -euo pipefail
+          find build/web -name '*.import' -delete
+          touch build/web/.nojekyll
+          ls -lh build/web
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

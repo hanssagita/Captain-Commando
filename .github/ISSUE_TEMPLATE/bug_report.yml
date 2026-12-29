@@ -1,0 +1,50 @@
+name: Bug Report
+description: Report a bug in the web build, gameplay, 3D assets, or local dev/CI tooling.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where did this happen?
+      options:
+        - Live GitHub Pages (Desktop browser)
+        - Live GitHub Pages (Mobile / Tablet browser)
+        - Local Godot 4.8 editor
+        - Local web export
+        - Blender asset pipeline
+        - Verification gate / GitHub Actions CI
+    validations:
+      required: true
+
+  - type: input
+    id: platform
+    attributes:
+      label: Browser / OS / Device
+      placeholder: "e.g., Chrome 131 on Windows 11, Safari on iPhone 15, Ubuntu 24.04"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open the game and click the canvas
+        2. Walk right to the first fight
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console Errors / Logs / Screenshots
+      description: Paste any browser console errors, Godot SCRIPT ERROR lines, or drag screenshots here.

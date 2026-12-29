@@ -4,7 +4,7 @@
 // Needs a DEBUG web export (DebugBridge only publishes in debug builds).
 //
 //   node playtest.mjs --url http://127.0.0.1:8060/index.html --plan plans/smoke.json --out <new dir>
-//        [--channel msedge|chrome|chromium] [--headed] [--boot-timeout-ms 90000]
+//        [--channel msedge|chrome|chromium] [--headed] [--boot-timeout-ms 90000] [--timeout-scale 1]
 //
 // Exit 0 = plan finished, no browser errors, no blank captures. 1 = test failure. 2 = setup error.
 // Plans are JSON data, never evaluated as code. Step reference: tools/loop/web/README.md.
@@ -32,8 +32,11 @@ function readArgs() {
     url: { type: 'string' }, plan: { type: 'string' }, out: { type: 'string' },
     channel: { type: 'string', default: 'msedge' }, headed: { type: 'boolean', default: false },
     'boot-timeout-ms': { type: 'string', default: '90000' },
+    'timeout-scale': { type: 'string', default: '1' },
   } });
   for (const key of ['url', 'plan', 'out']) if (!values[key]) setupError('missing --' + key);
+  const scale = Number(values['timeout-scale']);
+  if (!Number.isFinite(scale) || scale <= 0) setupError('--timeout-scale must be a positive number');
   const url = new URL(values.url);
   if (!['127.0.0.1', 'localhost'].includes(url.hostname)) setupError('only loopback URLs are allowed');
   return values;
@@ -126,7 +129,7 @@ async function perform(page, step, ctx) {
     case 'up': return page.keyboard.up(arg);
     case 'hold': return page.keyboard.press(arg[0], { delay: arg[1] });
     case 'wait': return page.waitForTimeout(arg);
-    case 'until': return waitFor(page, arg, timeoutMs);
+    case 'until': return waitFor(page, arg, timeoutMs * ctx.timeoutScale);
     case 'expect': {
       const state = await gameState(page);
       for (const cond of arg) {
@@ -204,7 +207,7 @@ async function main() {
     });
     report.bootMs = Date.now() - t0;
     for (const step of plan.steps) {
-      await perform(page, step, { out, report });
+      await perform(page, step, { out, report, timeoutScale: Number(args['timeout-scale']) });
       report.completed++;
     }
   } catch (err) {
