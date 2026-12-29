@@ -14,7 +14,7 @@
 
 ## Lanterns and gate (T16)
 - `Lanterns` (emissive unshaded spheres) and `LanternPoles`: one `MultiMeshInstance3D` each, 15 slots every 6 m from x = -18 at z = -3.8 (behind the lane edge), skipping those within `GATE_HALF_SPAN + 1` of the gate. No lights: the glow is the unshaded colour only.
-- `Gate` at `StageManager.END_X`, z = -3.9 (clear of the lane edge and the noren): `PillarL/R` (x +-3.5), `Kasagi`, `Nuki`, vermilion. Child `Sign` (`Label3D` `SIGN_TEXT`, 36 px font ~5.6 m wide to fit between the pillars; not yet seen in a capture, check in T17) is hidden until the optional `stage` export (NodePath to `Stage` in `main.tscn`) emits `stage_ended`.
+- `Gate` at `StageManager.END_X`, z = -3.9 (clear of the lane edge and the noren): `PillarL/R` (x +-3.5), `Kasagi`, `Nuki`, vermilion. Child `Sign` (`Label3D` `SIGN_TEXT`, 36 px font ~5.6 m wide to fit between the pillars; `SIGN_Y` 2.2, at least `SIGN_MIN_DROP` 1.5 m under the nuki so the HUD END banner at the top of the screen does not overlap it; seen in the `stage_end` plan captures) is hidden until the optional `stage` export (NodePath to `Stage` in `main.tscn`) emits `stage_ended`.
 - The hero can walk under the gate (no collider); `x_max` (57) is what stops them.
 
 ## Rules / gotchas

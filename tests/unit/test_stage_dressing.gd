@@ -108,6 +108,12 @@ func test_torii_gate_stands_at_the_stage_end_behind_the_lane() -> bool:
 	return true
 
 
+func test_gate_sign_hangs_clear_of_the_hud_banner() -> bool:
+	# The END banner sits near the top of the screen; at the gate's depth ~60 px/m, so the sign must hang >= 1.5 m under the nuki.
+	assert_true(StageDressing.NUKI_Y - StageDressing.SIGN_Y >= StageDressing.SIGN_MIN_DROP, "sign hangs at least SIGN_MIN_DROP under the nuki")
+	return true
+
+
 func test_gate_sign_stays_hidden_until_the_stage_ends() -> bool:
 	var stage: StageManager = StageManager.new()
 	var scenery: StageDressing = StageDressing.new()

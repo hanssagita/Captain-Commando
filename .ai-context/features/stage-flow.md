@@ -44,7 +44,7 @@
 - Enemy windup is an orange tint plus a steep backward lean; confirm in a headed run that it reads as an attack tell and not as a knockdown.
 - Nothing cues the lock moment except the camera stopping; the GO prompt only appears after a clear.
 - No web capture yet of GO, END banner or the retry prompt (T17 plans cover them with `?stage_start`).
-- (T17 evaluator, 8/10) At END the HUD banner overlaps and repeats the 3D gate sign "STILL IN DEVELOPMENT" (banner y~120-165, sign y~100-135); "GO >>" is low-contrast over the red pillar; the end wall is an invisible clamp (nothing shows why the hero stops at x = 57); hits show only in the bars (no flash/knockback visible at 4 fps).
+- (T17 evaluator, 8/10; sign lowered afterwards, 9/10, no overlap now) The HUD banner repeats the gate sign text; "GO >>" is low-contrast over the red pillar; the end wall is an invisible clamp (nothing shows why the hero stops at x = 57); hits show only in the bars (no flash/knockback visible at 4 fps). Also: the banner is ~1170 px wide at 1280 (check wrap/overlap on a portrait or narrow phone); the gate sign is floating text with no board; hero-bar fill in two captures differed from the sampled state (probably screenshot lag at ~3 fps, unconfirmed).
 
 ## Gotchas
 - Spawns are consumed in array order: list them by ascending `delay`.
