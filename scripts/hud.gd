@@ -5,6 +5,14 @@ extends CanvasLayer
 
 const HUD_LAYER: int = 0  # TouchLayer is layer 1, so the touch buttons always draw on top
 const MARGIN: int = 24
+const GO_TEXT: String = "GO >>"  # ASCII: the web build has no system-font fallback for arrows
+const RETRY_TEXT: String = "DEFEATED — tap HIT / press J to retry"
+const PROMPT_TOP: int = 110
+const PROMPT_FONT_SIZE: int = 44
+const BLINK_RATE: float = 6.0
+const BLINK_ALPHA_MID: float = 0.55
+const BLINK_ALPHA_SWING: float = 0.45
+const MSEC_PER_SEC: float = 1000.0
 const ENEMY_BAR_HIDE_TIME: float = 2.0
 const FONT_SIZE: int = 28
 const OUTLINE_SIZE: int = 6
@@ -21,6 +29,7 @@ var hero_bar: ProgressBar
 var enemy_bar: ProgressBar
 var enemy_name: Label
 var enemy_panel: VBoxContainer
+var prompt: Label
 
 var _enemy_timer: float = 0.0
 
@@ -41,7 +50,8 @@ func _ready() -> void:
 	row.add_child(_make_enemy_panel())
 	margin.add_child(row)
 	add_child(margin)
-	for control: Control in margin.find_children("*", "Control", true, false) + [margin]:
+	add_child(_make_prompt())
+	for control: Control in find_children("*", "Control", true, false):
 		control.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if hero != null:
 		hero.health_changed.connect(_on_hero_health_changed)
@@ -51,6 +61,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_update_prompt()
 	if enemy_panel.visible:
 		_enemy_timer -= delta
 		enemy_panel.visible = _enemy_timer > 0.0
@@ -63,7 +74,42 @@ func track(enemy: Enemy) -> void:
 
 
 func get_debug_state() -> Dictionary:
-	return {"hero_bar": hero_bar.value, "enemy_bar": enemy_bar.value, "enemy_visible": enemy_panel.visible}
+	var shows_banner: bool = prompt.visible and prompt.text == StageManager.END_BANNER
+	return {
+		"hero_bar": hero_bar.value, "enemy_bar": enemy_bar.value, "enemy_visible": enemy_panel.visible,
+		"go_visible": prompt.visible and prompt.text == GO_TEXT, "banner": prompt.text if shows_banner else "",
+	}
+
+
+func _make_prompt() -> Label:
+	prompt = Label.new()
+	prompt.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	prompt.offset_top = PROMPT_TOP
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # the banner is ~1100 px wide at this size
+	prompt.add_theme_font_size_override("font_size", PROMPT_FONT_SIZE)
+	prompt.add_theme_constant_override("outline_size", OUTLINE_SIZE)
+	prompt.add_theme_color_override("font_outline_color", Color.BLACK)
+	prompt.visible = false
+	return prompt
+
+
+## GO blinks (alpha only, so `visible` stays a clean signal for tests); the other prompts are steady.
+func _update_prompt() -> void:
+	var phase: StageManager.Phase = stage.phase if stage != null else StageManager.Phase.WALK
+	prompt.visible = true
+	prompt.modulate.a = 1.0
+	match phase:
+		StageManager.Phase.ADVANCE:
+			prompt.text = GO_TEXT
+			var seconds: float = Time.get_ticks_msec() / MSEC_PER_SEC
+			prompt.modulate.a = BLINK_ALPHA_MID + BLINK_ALPHA_SWING * sin(seconds * BLINK_RATE)
+		StageManager.Phase.END:
+			prompt.text = StageManager.END_BANNER
+		StageManager.Phase.GAME_OVER:
+			prompt.text = RETRY_TEXT
+		_:
+			prompt.visible = false
 
 
 func _make_enemy_panel() -> VBoxContainer:

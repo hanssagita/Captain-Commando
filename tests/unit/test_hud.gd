@@ -88,3 +88,50 @@ func test_enemies_spawned_by_the_stage_are_tracked() -> bool:
 	enemy.take_hit(10, Vector3.RIGHT, 0.0, 0.0)
 	assert_true(staged_hud.enemy_panel.visible, "bar follows a stage-spawned enemy")
 	return true
+
+
+func _staged_hud() -> Hud:
+	var stage: StageManager = StageManager.new()
+	add_child(stage)
+	var staged_hud: Hud = Hud.new()
+	staged_hud.stage = stage
+	add_child(staged_hud)
+	return staged_hud
+
+
+func test_prompt_follows_the_stage_phase() -> bool:
+	var staged_hud: Hud = _staged_hud()
+	await physics_frames(2)
+	assert_false(staged_hud.prompt.visible, "no prompt while walking")
+	staged_hud.stage.phase = StageManager.Phase.ADVANCE
+	await physics_frames(2)
+	assert_true(staged_hud.prompt.visible, "GO prompt after a clear")
+	assert_true(staged_hud.prompt.text.begins_with("GO"), "GO text")
+	assert_true(staged_hud.get_debug_state()["go_visible"], "reported as go_visible")
+	assert_eq(staged_hud.get_debug_state()["banner"], "", "no banner while advancing")
+	staged_hud.stage.phase = StageManager.Phase.END
+	await physics_frames(2)
+	assert_eq(staged_hud.prompt.text, StageManager.END_BANNER, "end banner text")
+	assert_eq(staged_hud.get_debug_state()["banner"], StageManager.END_BANNER, "banner reported")
+	assert_false(staged_hud.get_debug_state()["go_visible"], "no GO at the end")
+	staged_hud.stage.phase = StageManager.Phase.GAME_OVER
+	await physics_frames(2)
+	assert_true(staged_hud.prompt.text.contains("retry"), "retry prompt when defeated")
+	assert_false(staged_hud.get_debug_state()["go_visible"], "no GO when defeated")
+	return true
+
+
+func test_fight_phase_hides_the_prompt() -> bool:
+	var staged_hud: Hud = _staged_hud()
+	staged_hud.stage.phase = StageManager.Phase.ADVANCE
+	await physics_frames(2)
+	staged_hud.stage.phase = StageManager.Phase.FIGHT
+	await physics_frames(2)
+	assert_false(staged_hud.prompt.visible, "prompt hidden during a fight")
+	return true
+
+
+func test_prompt_stays_hidden_without_a_stage() -> bool:
+	await physics_frames(2)
+	assert_false(hud.prompt.visible, "no stage, no prompt")
+	return true
