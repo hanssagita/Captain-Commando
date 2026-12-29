@@ -12,7 +12,7 @@ exports it). Gate and loop runner are stdlib-only Python. Browser playtests use 
 installed locally in `tools/loop/web/` (devDependency, never shipped) and drive the system
 Microsoft Edge (`channel: msedge`) headless with SwiftShader WebGL 2. Image tools (Pillow) run
 from the venv at `tools/loop/.venv`. Machine paths sit in `tools/loop/toolchain.json`, with
-env overrides `CC_GODOT`, `CC_BLENDER`, `CC_NODE`.
+env overrides `ONI_GODOT`, `ONI_BLENDER`, `ONI_NODE`.
 
 ## Alternatives rejected
 - Global Playwright install — not reproducible.

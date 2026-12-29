@@ -1,5 +1,5 @@
 {
-  "$comment": "Machine + loop configuration for tools/loop. Override tool paths with env vars CC_GODOT, CC_BLENDER, CC_NODE.",
+  "$comment": "Machine + loop configuration for tools/loop. Override tool paths with env vars ONI_GODOT, ONI_BLENDER, ONI_NODE.",
   "godot": {
     "path": "C:/Users/hans/AppData/Local/Programs/Godot/godot.exe",
     "version_prefix": "4.8"

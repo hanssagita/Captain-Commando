@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 import time
 from datetime import datetime
@@ -134,8 +135,29 @@ def harness_steps(gate: Gate) -> list[Callable[[], StepResult]]:
         return StepResult("selftest_branding_scan_catches_retired_name", ok, time.monotonic() - start,
                           "" if ok else f"caught={sorted(caught)} allowed_hits={allowed}", rel(sample))
 
+    def env_names_must_be_oni() -> StepResult:
+        start = time.monotonic()
+        probe = sys.executable
+        problems: list[str] = []
+        for tool in ("godot", "blender", "node"):
+            new_name, old_name = f"ONI_{tool.upper()}", "CC" + f"_{tool.upper()}"
+            saved = {k: os.environ.pop(k, None) for k in (new_name, old_name)}
+            try:
+                os.environ[new_name] = probe
+                if getattr(config.load(), tool) != probe:
+                    problems.append(f"{new_name} not honoured")
+                del os.environ[new_name]
+                os.environ[old_name] = probe
+                if getattr(config.load(), tool) == probe:
+                    problems.append(f"retired {old_name} still honoured")
+            finally:
+                for key in (new_name, old_name):
+                    os.environ.pop(key, None)
+                os.environ.update({k: v for k, v in saved.items() if v is not None})
+        return StepResult("selftest_env_names_are_oni", not problems, time.monotonic() - start, "; ".join(problems))
+
     return [gate.godot_version, gate.godot_import, runner_must_fail, compile_must_fail, asset_must_fail,
-            plan_must_fail, query_must_fail, repeat_must_fail, nested_must_fail, branding_must_catch, gate.compile_check, lambda: gate.godot_tests("unit"), lambda: gate.godot_tests("asset")]
+            plan_must_fail, query_must_fail, repeat_must_fail, nested_must_fail, branding_must_catch, env_names_must_be_oni, gate.compile_check, lambda: gate.godot_tests("unit"), lambda: gate.godot_tests("asset")]
 
 
 def main() -> int:
@@ -181,7 +203,7 @@ def main() -> int:
         if not result.ok and not args.keep_going:
             break
     passed = all(r.ok for r in results) and len(results) == len(steps)
-    summary = {"schema": "cc-gate/1", "tier": args.tier, "loop": args.loop, "passed": passed,
+    summary = {"schema": "oni-gate/1", "tier": args.tier, "loop": args.loop, "passed": passed,
                "seconds": round(time.monotonic() - start, 1), "evidence": rel(evidence),
                "timestamp": datetime.now().isoformat(timespec="seconds"), "steps": [r.as_dict() for r in results]}
     (evidence / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")

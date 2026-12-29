@@ -31,7 +31,7 @@ Any agent (Claude Code, Codex, Cursor, …) follows this file. Loop rules: `LOOP
 | Measure an asset | `blender -b --factory-startup --python blender/validate_asset.py -- --spec assets/specs/<id>.json --measure` |
 | Play locally | `python -m http.server 8060 --directory build/web` → http://localhost:8060/index.html |
 
-Tool paths: `tools/loop/toolchain.json` (override with `CC_GODOT`, `CC_BLENDER`, `CC_NODE`).
+Tool paths: `tools/loop/toolchain.json` (override with `ONI_GODOT`, `ONI_BLENDER`, `ONI_NODE`).
 Gate exit codes: **0 PASS, 1 FAIL, 2 setup error.** Loop runner adds **3 STOP** (iteration cap: escalate).
 Evidence for every run: `build/evidence/<timestamp>-<tier>/` (logs, `summary.json`, screenshots, contact sheets).
 

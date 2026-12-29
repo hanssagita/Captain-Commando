@@ -180,7 +180,7 @@ async function main() {
   }
   const out = resolve(args.out);
   await mkdir(out, { recursive: false }).catch(err => setupError(`--out must be a new directory (${err.code})`));
-  const report = { schema: 'cc-web-playtest/1', plan: args.plan, url: args.url, channel: args.channel,
+  const report = { schema: 'oni-web-playtest/1', plan: args.plan, url: args.url, channel: args.channel,
     viewport: plan.viewport, touch: plan.touch, completed: 0, captures: [], errors: [], fpsSamples: [] };
   const browser = await chromium.launch({ channel: args.channel === 'chromium' ? undefined : args.channel,
     headless: !args.headed, args: args.headed ? [] : HEADLESS_GL_ARGS }).catch(err => setupError('browser launch: ' + err.message));

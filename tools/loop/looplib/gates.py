@@ -111,11 +111,11 @@ class Gate:
         web = self.tc.raw["web"]
         out = self.evidence / f"playtest_{Path(plan).stem}"
         try:
-            scale = float(os.environ.get("CC_PLAYTEST_TIMEOUT_SCALE") or "1")
+            scale = float(os.environ.get("ONI_PLAYTEST_TIMEOUT_SCALE") or "1")
         except ValueError as exc:
-            raise SetupError(f"CC_PLAYTEST_TIMEOUT_SCALE must be a positive number: {exc}") from exc
+            raise SetupError(f"ONI_PLAYTEST_TIMEOUT_SCALE must be a positive number: {exc}") from exc
         if scale <= 0:
-            raise SetupError("CC_PLAYTEST_TIMEOUT_SCALE must be a positive number")
+            raise SetupError("ONI_PLAYTEST_TIMEOUT_SCALE must be a positive number")
         with serve(ROOT / web["debug_dir"], web["host"], web["port"]) as url:
             done = run([self.tc.require("node"), str(WEB_DIR / "playtest.mjs"), "--url", url, "--plan", str(WEB_DIR / "plans" / plan),
                         "--out", str(out), "--channel", self.tc.web_channel, "--timeout-scale", str(scale)],

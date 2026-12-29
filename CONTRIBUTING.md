@@ -36,11 +36,11 @@ By default, `tools/loop/toolchain.json` points to Windows install locations, and
 
 | Variable | Purpose | Example |
 |---|---|---|
-| `CC_GODOT` | Godot 4.8 executable | `/usr/local/bin/godot` |
-| `CC_BLENDER` | Blender 5.3 executable | `/usr/bin/blender` |
-| `CC_NODE` | Node.js executable | `/usr/bin/node` |
-| `CC_WEB_CHANNEL` | Playwright browser channel (`msedge`, `chrome`, `chromium`) | `chromium` |
-| `CC_PYTHON_VENV` | Python executable with `Pillow` + `numpy` for contact sheets | `tools/loop/.venv/bin/python` |
+| `ONI_GODOT` | Godot 4.8 executable | `/usr/local/bin/godot` |
+| `ONI_BLENDER` | Blender 5.3 executable | `/usr/bin/blender` |
+| `ONI_NODE` | Node.js executable | `/usr/bin/node` |
+| `ONI_WEB_CHANNEL` | Playwright browser channel (`msedge`, `chrome`, `chromium`) | `chromium` |
+| `ONI_PYTHON_VENV` | Python executable with `Pillow` + `numpy` for contact sheets | `tools/loop/.venv/bin/python` |
 
 ### First-Time Setup
 
@@ -90,7 +90,7 @@ Run the gate tier matching your changes before pushing:
 python3 tools/loop/verify_gate.py --tier fast     # compile + unit tests (~1 s)
 python3 tools/loop/verify_gate.py --tier code     # + import, smoke boot, log scan (~4 s)
 python3 tools/loop/verify_gate.py --tier asset    # Blender specs + previews + asset tests
-CC_WEB_CHANNEL=chromium python3 tools/loop/verify_gate.py --tier web
+ONI_WEB_CHANNEL=chromium python3 tools/loop/verify_gate.py --tier web
 python3 tools/loop/verify_gate.py --tier harness  # negative-fixture self-test (required for tools/loop/ edits)
 ```
 

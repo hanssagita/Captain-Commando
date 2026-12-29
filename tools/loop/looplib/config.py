@@ -33,7 +33,7 @@ class Toolchain:
     def require(self, tool: str) -> str:
         path = getattr(self, tool, "")
         if not path:
-            env = {"godot": "CC_GODOT", "blender": "CC_BLENDER", "node": "CC_NODE"}.get(tool, "")
+            env = {"godot": "ONI_GODOT", "blender": "ONI_BLENDER", "node": "ONI_NODE"}.get(tool, "")
             raise SetupError(f"{tool} not found: set {env} or fix tools/loop/toolchain.json")
         return path
 
@@ -57,7 +57,7 @@ def _find_tool(env_var: str, configured: str, fallback_name: str) -> str:
 
 
 def _find_venv_python(configured: str) -> str:
-    override = os.environ.get("CC_PYTHON_VENV")
+    override = os.environ.get("ONI_PYTHON_VENV")
     if override:
         return override if Path(override).is_file() else ""
     candidates = [
@@ -77,10 +77,10 @@ def load() -> Toolchain:
         raise SetupError(f"missing {CONFIG_PATH}")
     raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     return Toolchain(
-        godot=_find_tool("CC_GODOT", raw["godot"]["path"], "godot"),
-        blender=_find_tool("CC_BLENDER", raw["blender"]["path"], "blender"),
-        node=_find_tool("CC_NODE", raw.get("node", "node"), "node"),
+        godot=_find_tool("ONI_GODOT", raw["godot"]["path"], "godot"),
+        blender=_find_tool("ONI_BLENDER", raw["blender"]["path"], "blender"),
+        node=_find_tool("ONI_NODE", raw.get("node", "node"), "node"),
         venv_python=_find_venv_python(raw.get("python_venv", "")),
-        web_channel=os.environ.get("CC_WEB_CHANNEL") or raw["web"]["channel"],
+        web_channel=os.environ.get("ONI_WEB_CHANNEL") or raw["web"]["channel"],
         raw=raw,
     )

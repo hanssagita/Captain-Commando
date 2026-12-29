@@ -16,7 +16,7 @@ Godot ignores this folder (`tools/.gdignore`); nothing here ships in the game.
 ## Setup on a fresh machine
 ```powershell
 # 1. Godot 4.8 + web export templates (see the project README), Blender 5.3, Python 3.12, Node 22+, MS Edge
-# 2. Point toolchain.json at the binaries, or set CC_GODOT / CC_BLENDER / CC_NODE
+# 2. Point toolchain.json at the binaries, or set ONI_GODOT / ONI_BLENDER / ONI_NODE
 cd tools/loop/web; npm ci; cd ../../..
 python -m venv tools/loop/.venv
 tools/loop/.venv/Scripts/python -m pip install "Pillow>=10,<14" "numpy>=1.26"

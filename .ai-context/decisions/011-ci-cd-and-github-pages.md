@@ -26,8 +26,8 @@ required Godot, Blender, and Node on startup even for code-only checks.
 3. **Cross-platform, lazy tool resolution in `tools/loop/`**:
    - `config.load()` finds tools without failing eagerly; `Toolchain.require(tool)` raises
      `SetupError` (exit 2) only when a step actually needs that binary.
-   - Added `CC_WEB_CHANNEL` (so Linux CI runs Playwright with `chromium` while Windows defaults
-     to `msedge`) and `CC_PYTHON_VENV` + `.venv/bin/python` + `PIL`-on-`sys.executable` fallback.
+   - Added `ONI_WEB_CHANNEL` (so Linux CI runs Playwright with `chromium` while Windows defaults
+     to `msedge`) and `ONI_PYTHON_VENV` + `.venv/bin/python` + `PIL`-on-`sys.executable` fallback.
 4. **Explicitly set missing env overrides do not silently fall back to `PATH`**, ensuring tests
    and CI accurately surface misconfigured overrides.
 

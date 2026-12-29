@@ -102,7 +102,7 @@ godot --path .            # run the game
 ### 2. Run the Automated Checks
 
 Every check returns a real exit code (`0` PASS, `1` FAIL, `2` setup error) and saves logs/screenshots under `build/evidence/`.
-Override tool paths anytime with environment variables: `CC_GODOT`, `CC_BLENDER`, `CC_NODE`, `CC_WEB_CHANNEL`, `CC_PYTHON_VENV`.
+Override tool paths anytime with environment variables: `ONI_GODOT`, `ONI_BLENDER`, `ONI_NODE`, `ONI_WEB_CHANNEL`, `ONI_PYTHON_VENV`.
 
 ```bash
 # Gameplay checks (no Blender or Node required)
@@ -114,7 +114,7 @@ python3 tools/loop/verify_gate.py --tier asset
 
 # Web export + Playwright browser playtests (requires Godot Web templates + Node 22+)
 cd tools/loop/web && npm ci && cd ../../..
-python3 tools/loop/verify_gate.py --tier web     # set CC_WEB_CHANNEL=chromium on Linux/macOS
+python3 tools/loop/verify_gate.py --tier web     # set ONI_WEB_CHANNEL=chromium on Linux/macOS
 
 # Full suite / harness negative-fixture self-test
 python3 tools/loop/verify_gate.py --tier full

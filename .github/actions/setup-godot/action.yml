@@ -80,6 +80,6 @@ runs:
         GODOT_BIN="$HOME/.local/bin/godot-${{ inputs.version }}"
         ln -sf "$GODOT_BIN" "$HOME/.local/bin/godot"
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-        echo "CC_GODOT=$GODOT_BIN" >> "$GITHUB_ENV"
+        echo "ONI_GODOT=$GODOT_BIN" >> "$GITHUB_ENV"
         echo "godot-path=$GODOT_BIN" >> "$GITHUB_OUTPUT"
         "$GODOT_BIN" --headless --version

@@ -166,7 +166,7 @@ jobs:
 
       - name: Configure Blender environment
         run: |
-          echo "CC_BLENDER=$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}/blender" >> "$GITHUB_ENV"
+          echo "ONI_BLENDER=$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}/blender" >> "$GITHUB_ENV"
           "$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}/blender" --version | head -n 2
 
       - name: Run asset verification gate
@@ -286,8 +286,8 @@ jobs:
 
       - name: Run playtest plan (${{ matrix.plan }}.json)
         env:
-          CC_WEB_CHANNEL: chromium
-          CC_PLAYTEST_TIMEOUT_SCALE: '2.5'
+          ONI_WEB_CHANNEL: chromium
+          ONI_PLAYTEST_TIMEOUT_SCALE: '2.5'
           PLAN: ${{ matrix.plan }}.json
         run: |
           python3 - <<'PY'
@@ -367,7 +367,7 @@ jobs:
           tar -xf "$TMP_DIR/blender.tar.xz" -C "$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}" --strip-components=1
 
       - name: Configure Blender environment
-        run: echo "CC_BLENDER=$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}/blender" >> "$GITHUB_ENV"
+        run: echo "ONI_BLENDER=$HOME/.local/opt/blender-${{ env.BLENDER_VERSION }}/blender" >> "$GITHUB_ENV"
 
       - name: Run harness verification gate
         run: python3 tools/loop/verify_gate.py --tier harness

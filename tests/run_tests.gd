@@ -127,7 +127,7 @@ func _finish(report_path: String) -> void:
 	if not report_path.is_empty():
 		var file: FileAccess = FileAccess.open(report_path, FileAccess.WRITE)
 		if file != null:
-			file.store_string(JSON.stringify({"schema": "cc-godot-tests/1", "passed": passed,
+			file.store_string(JSON.stringify({"schema": "oni-godot-tests/1", "passed": passed,
 				"failed": failed, "assertions": assertions, "results": _results}, "  "))
 			file.close()
 	OS.remove_logger(_capture)
