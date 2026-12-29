@@ -2,7 +2,7 @@
 
 `playtest.mjs` drives the **debug** web export in Microsoft Edge (headless, SwiftShader WebGL 2),
 sends real keyboard / touch input, and asserts on game state published by `DebugBridge`
-(`window.__cc_state`, ADR 006). The gate starts and stops the local server itself; to run by hand:
+(`window.__oni_state`, ADR 006). The gate starts and stops the local server itself; to run by hand:
 
 ```powershell
 python -m http.server 8060 --bind 127.0.0.1 --directory build/web-debug

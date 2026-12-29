@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Browser playtest for the Godot web build: real key/touch input, state assertions read from
-// DebugBridge (window.__cc_state), screenshots, blank-frame and console-error checks.
+// DebugBridge (window.__oni_state), screenshots, blank-frame and console-error checks.
 // Needs a DEBUG web export (DebugBridge only publishes in debug builds).
 //
 //   node playtest.mjs --url http://127.0.0.1:8060/index.html --plan plans/smoke.json --out <new dir>
@@ -78,7 +78,7 @@ function validatePlan(plan) {
 const readPath = (state, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), state);
 
 async function gameState(page) {
-  return page.evaluate(() => window.__cc_state ?? null);
+  return page.evaluate(() => window.__oni_state ?? null);
 }
 
 async function waitFor(page, cond, timeoutMs) {
@@ -201,7 +201,7 @@ async function main() {
     if (plan.query) target.search = plan.query;
     report.url = target.href;
     await page.goto(target.href, { waitUntil: 'domcontentloaded' });
-    await page.waitForFunction(() => window.__cc_state && window.__cc_state.ready === true, null,
+    await page.waitForFunction(() => window.__oni_state && window.__oni_state.ready === true, null,
       { timeout: Number(args['boot-timeout-ms']) }).catch(() => {
       throw new Error('game never reported ready: is this a DEBUG export with the DebugBridge autoload?');
     });

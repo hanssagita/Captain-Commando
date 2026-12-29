@@ -9,7 +9,7 @@ hit landed. The canvas exposes no DOM.
 ## Decision
 Autoload `DebugBridge` (`scripts/debug/debug_bridge.gd`) gathers `get_debug_state()` from every
 node in group `debug_state`, keyed by node name, plus `frame`, `fps`, `time_scale`, `ready`. In
-**debug web builds only** it publishes `window.__cc_state` (nested) and
+**debug web builds only** it publishes `window.__oni_state` (nested) and
 `window.render_game_to_text()` (flat `"Hero.x"` keys, compatible with the web-game-playtest skill)
 every 6 frames. Release and desktop builds publish nothing.
 
