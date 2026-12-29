@@ -1,4 +1,4 @@
-# Contributing to Oni Rush (`Captain-Commando`)
+# Contributing to Oni Rush
 
 Thank you for your interest in contributing! Whether you are fixing a bug, tuning combat feel, sculpting a new yokai in Blender, adding sound effects, or sharing playtest notes, your help is welcome.
 
@@ -10,7 +10,7 @@ Thank you for your interest in contributing! Whether you are fixing a bug, tunin
 - **3D Art & Animation (Blender 5.3):** Rigging and animating Asahi and enemies, improving silhouettes/props, new original characters and Lantern Street dressing.
 - **Visual Polish & Shaders:** Toon shading and outlines compatible with Godot's `gl_compatibility` WebGL2 renderer.
 - **UI & Mobile UX:** Touch control comfort, responsive HUD layouts for narrow/portrait screens, clearer encounter-lock cues.
-- **Playtesting & Docs:** Testing the [live GitHub Pages build](https://hanssagita.github.io/Captain-Commando/) on desktop or mobile and filing a [playtest feedback issue](https://github.com/hanssagita/Captain-Commando/issues/new?template=playtest_feedback.yml).
+- **Playtesting & Docs:** Testing the [live GitHub Pages build](https://hanssagita.github.io/Oni-Rush/) on desktop or mobile and filing a [playtest feedback issue](https://github.com/hanssagita/Oni-Rush/issues/new?template=playtest_feedback.yml).
 
 ---
 
@@ -45,8 +45,8 @@ By default, `tools/loop/toolchain.json` points to Windows install locations, and
 ### First-Time Setup
 
 ```bash
-git clone https://github.com/hanssagita/Captain-Commando.git
-cd Captain-Commando
+git clone https://github.com/hanssagita/Oni-Rush.git
+cd Oni-Rush
 
 # Build Godot's global class_name cache
 godot --headless --path . --import

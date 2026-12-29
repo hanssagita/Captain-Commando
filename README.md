@@ -1,10 +1,10 @@
-# Oni Rush *(repo: Captain-Commando)*
+# Oni Rush
 
 An open-source, original **Japanese-fantasy 3D lane brawler** built with **Godot 4.8** and **Blender 5.3** — playable directly in **desktop and mobile browsers** with zero installs.
 
-[![Play Now](https://img.shields.io/badge/Play%20Now-GitHub%20Pages-e63946?style=for-the-badge)](https://hanssagita.github.io/Captain-Commando/)
-[![CI](https://github.com/hanssagita/Captain-Commando/actions/workflows/ci.yml/badge.svg)](https://github.com/hanssagita/Captain-Commando/actions/workflows/ci.yml)
-[![Deploy Pages](https://github.com/hanssagita/Captain-Commando/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/hanssagita/Captain-Commando/actions/workflows/deploy-pages.yml)
+[![Play Now](https://img.shields.io/badge/Play%20Now-GitHub%20Pages-e63946?style=for-the-badge)](https://hanssagita.github.io/Oni-Rush/)
+[![CI](https://github.com/hanssagita/Oni-Rush/actions/workflows/ci.yml/badge.svg)](https://github.com/hanssagita/Oni-Rush/actions/workflows/ci.yml)
+[![Deploy Pages](https://github.com/hanssagita/Oni-Rush/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/hanssagita/Oni-Rush/actions/workflows/deploy-pages.yml)
 [![Godot 4.8](https://img.shields.io/badge/Godot-4.8-478cbf?logo=godotengine&logoColor=white)](https://godotengine.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -13,17 +13,17 @@ An open-source, original **Japanese-fantasy 3D lane brawler** built with **Godot
   <img src="blender/previews/lineup_three_quarter.png" alt="Asahi and Red Oni 3D character lineup rendered from Blender" width="720" />
 </p>
 
-> **Note on naming & originality:** The repository and Godot project config currently use `Captain-Commando` / `Captain Commando`, while the game's working title is **Oni Rush**. All characters, models, stages, and code are **100% original**, inspired by public Japanese folklore (oni, kappa, karakasa, haori, hachimaki, kanabo). See [`docs/design-brief.md`](docs/design-brief.md) for the vision.
+> **Originality:** all characters, models, stages, and code are **original**, inspired by public Japanese folklore (oni, kappa, karakasa, haori, hachimaki, kanabo). See [`docs/design-brief.md`](docs/design-brief.md) for the vision.
 
 ---
 
 ## Play in Your Browser
 
-**Live demo:** <https://hanssagita.github.io/Captain-Commando/>
+**Live demo:** <https://hanssagita.github.io/Oni-Rush/>
 
 - Works on **desktop** (click the canvas once to give it keyboard focus) and **mobile** (rotate to **landscape** for the best layout).
 - Single-threaded WebGL2 (`gl_compatibility`) export — no special server headers (`COOP`/`COEP`) required.
-- Found a bug or have gameplay feedback? Open a **[Playtest Feedback](https://github.com/hanssagita/Captain-Commando/issues/new?template=playtest_feedback.yml)** issue!
+- Found a bug or have gameplay feedback? Open a **[Playtest Feedback](https://github.com/hanssagita/Oni-Rush/issues/new?template=playtest_feedback.yml)** issue!
 
 ### Controls
 
@@ -78,7 +78,7 @@ Pick the setup level that matches what you want to work on:
 
 | Goal | Tools Needed |
 |---|---|
-| Just play or report feedback | Any modern desktop/mobile browser ([live link](https://hanssagita.github.io/Captain-Commando/)) |
+| Just play or report feedback | Any modern desktop/mobile browser ([live link](https://hanssagita.github.io/Oni-Rush/)) |
 | Edit gameplay, scenes, HUD, or run unit tests | **Godot 4.8** (optional: Python 3.12 for the gate script) |
 | Edit or add 3D characters | **Blender 5.3** + **Godot 4.8** |
 | Export web builds or run browser playtests | **Godot 4.8** + **4.8 Web export templates** + **Node.js 22+** |
@@ -86,8 +86,8 @@ Pick the setup level that matches what you want to work on:
 ### 1. Clone and Run in Godot
 
 ```bash
-git clone https://github.com/hanssagita/Captain-Commando.git
-cd Captain-Commando
+git clone https://github.com/hanssagita/Oni-Rush.git
+cd Oni-Rush
 ```
 
 Open **Godot 4.8** → **Import** → select `project.godot` → press **F5** to play.
@@ -146,7 +146,7 @@ blender -b --python blender/build_characters.py -- "$(pwd)"
 ## Project Layout
 
 ```text
-Captain-Commando/
+Oni-Rush/
 ├── .github/
 │   ├── actions/setup-godot/    # Reusable composite action (Godot 4.8 + Web templates cache)
 │   ├── workflows/
