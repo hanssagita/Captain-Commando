@@ -60,3 +60,38 @@ func test_debug_state_reports_kind_and_health() -> bool:
 	assert_eq(state["kind"], "Oni Grunt", "kind")
 	assert_true(state.has("x") and state.has("y"), "position keys")
 	return true
+
+
+func test_hit_damages_staggers_and_knocks_back() -> bool:
+	var damaged: Array[int] = []
+	enemy.damaged.connect(func(_e: Enemy) -> void: damaged.append(1))
+	enemy.take_hit(10, Vector3.RIGHT, 3.0, 0.0)
+	assert_eq(enemy.health, enemy.stats.max_health - 10, "health")
+	assert_eq(enemy.state, Enemy.State.HURT, "state HURT")
+	assert_eq(enemy.velocity.x, 3.0, "knockback x")
+	assert_eq(damaged.size(), 1, "damaged emitted")
+	await physics_frames(int(enemy.stats.stun_time * 60.0) + 8)
+	assert_eq(enemy.state, Enemy.State.APPROACH, "stun ends, approach resumes")
+	return true
+
+
+func test_launch_sets_vertical_velocity() -> bool:
+	enemy.take_hit(1, Vector3.LEFT, 1.0, 5.0)
+	assert_eq(enemy.velocity.y, 5.0, "launch y")
+	return true
+
+
+func test_ko_emits_once_ignores_hits_and_frees() -> bool:
+	var defeats: Array[int] = []
+	enemy.defeated.connect(func(_e: Enemy) -> void: defeats.append(1))
+	enemy.take_hit(enemy.stats.max_health + 50, Vector3.RIGHT, 2.0, 0.0)
+	assert_eq(enemy.health, 0, "health clamps at 0")
+	assert_eq(enemy.state, Enemy.State.DEAD, "state DEAD")
+	enemy.take_hit(10, Vector3.RIGHT, 2.0, 0.0)
+	assert_eq(defeats.size(), 1, "defeated emitted once")
+	assert_eq(enemy.health, 0, "health unchanged by hit on corpse")
+	assert_false(enemy.is_in_group(&"enemies"), "corpse leaves group enemies")
+	await physics_frames(int(Enemy.KO_TIME * 60.0) + 20)
+	assert_false(is_instance_valid(enemy), "freed after KO")
+	return true
+
