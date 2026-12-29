@@ -93,18 +93,25 @@ def harness_steps(gate: Gate) -> list[Callable[[], StepResult]]:
         return StepResult("selftest_playtest_rejects_bad_plan", ok, done.seconds,
                           "" if ok else f"expected exit 2, got {done.code}", rel(done.log))
 
-    def query_must_fail() -> StepResult:
-        plan = gate.evidence / "selftest_bad_query_plan.json"  # written here, not a fixture
-        plan.write_text(json.dumps({"query": "a=b;c", "steps": [{"wait": 10}]}), encoding="utf-8")
-        done = run([gate.tc.node, str(config.LOOP_DIR / "web" / "playtest.mjs"), "--url", "http://127.0.0.1:9/index.html",
-                    "--plan", str(plan), "--out", str(gate.evidence / "selftest_bad_query")],
-                   gate.evidence / "selftest_bad_query.log", 60, cwd=config.LOOP_DIR / "web")
-        ok = done.code == EXIT_SETUP
-        return StepResult("selftest_playtest_rejects_bad_query", ok, done.seconds,
-                          "" if ok else f"expected exit 2, got {done.code}", rel(done.log))
+    def rejected_plan(label: str, body: dict) -> Callable[[], StepResult]:
+        def check() -> StepResult:
+            plan = gate.evidence / f"selftest_{label}_plan.json"  # written here, not a fixture
+            plan.write_text(json.dumps(body), encoding="utf-8")
+            done = run([gate.tc.node, str(config.LOOP_DIR / "web" / "playtest.mjs"), "--url", "http://127.0.0.1:9/index.html",
+                        "--plan", str(plan), "--out", str(gate.evidence / f"selftest_{label}")],
+                       gate.evidence / f"selftest_{label}.log", 60, cwd=config.LOOP_DIR / "web")
+            ok = done.code == EXIT_SETUP
+            return StepResult(f"selftest_playtest_rejects_{label}", ok, done.seconds,
+                              "" if ok else f"expected exit 2, got {done.code}", rel(done.log))
+        return check
+
+    query_must_fail = rejected_plan("bad_query", {"query": "a=b;c", "steps": [{"wait": 10}]})
+    repeat_must_fail = rejected_plan("bad_repeat", {"steps": [{"repeat": {"times": 0, "steps": [{"wait": 10}]}}]})
+    nested_must_fail = rejected_plan("nested_repeat", {"steps": [{"repeat": {"times": 2, "steps": [
+        {"repeat": {"times": 2, "steps": [{"wait": 10}]}}]}}]})
 
     return [gate.godot_version, gate.godot_import, runner_must_fail, compile_must_fail, asset_must_fail,
-            plan_must_fail, query_must_fail, gate.compile_check, lambda: gate.godot_tests("unit"), lambda: gate.godot_tests("asset")]
+            plan_must_fail, query_must_fail, repeat_must_fail, nested_must_fail, gate.compile_check, lambda: gate.godot_tests("unit"), lambda: gate.godot_tests("asset")]
 
 
 def main() -> int:

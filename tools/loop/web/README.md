@@ -27,6 +27,7 @@ Exit 0 = plan finished, no console/page/network errors, no blank capture. 1 = fa
 | `{"until": {"path": "Hero.x", "op": ">", "value": 0.5}, "timeoutMs": 6000}` | poll state until true |
 | `{"expect": [{"path": "time_scale", "op": "==", "value": 1}]}` | assert now |
 | `{"capture": "02_combo"}` | screenshot + state snapshot; fails if the frame is blank |
+| `{"repeat": {"times": 6, "steps": [ ... ]}}` | run the inner steps N times (1..50; flat: no nested repeat). Use it to mash a button instead of listing every press |
 | `{"touchTap": [fx, fy, ms]}` | tap at canvas fractions |
 | `{"touchDrag": {"from": [fx, fy], "to": [fx, fy], "ms": 300, "holdMs": 1000}}` | finger drag (joystick) |
 
@@ -35,6 +36,6 @@ Ops: `> < >= <= == !=`. Paths: node name from the `debug_state` group + key, or 
 
 Rules
 - Every new plan ends with an `expect`/`until` and a `capture` after the last input.
-- Press once per combo step; the hero's input buffer is a single bool.
+- Press once per combo step; the hero's input buffer is a single bool (inside `repeat`, add a `wait` after each `hold`, e.g. 250 ms as in `smoke.json`; `timeoutMs` goes on the inner steps).
 - Headless FPS is about 5 (CPU rendering). Leave `minFps` at 0 in gate plans; measure with `--headed`.
 - Add a plan to `toolchain.json` `web.plans` to make it part of the gate.

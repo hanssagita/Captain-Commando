@@ -43,17 +43,30 @@ function checkCondition(cond) {
   return cond && typeof cond.path === 'string' && OPS[cond.op] && cond.value !== undefined;
 }
 
-function validatePlan(plan) {
-  if (!plan || !Array.isArray(plan.steps) || !plan.steps.length) throw new Error('plan needs steps[]');
-  const known = ['focus', 'down', 'up', 'hold', 'wait', 'until', 'expect', 'capture', 'touchTap', 'touchDrag'];
-  for (const [i, step] of plan.steps.entries()) {
+const MAX_REPEAT = 50;
+
+function validateSteps(steps, nested, where = "") {
+  const known = ['focus', 'down', 'up', 'hold', 'wait', 'until', 'expect', 'capture', 'touchTap', 'touchDrag', 'repeat'];
+  for (const [i, step] of steps.entries()) {
     const keys = Object.keys(step).filter(k => k !== 'timeoutMs' && k !== 'note');
-    if (keys.length !== 1 || !known.includes(keys[0])) throw new Error(`step ${i + 1}: unknown ${JSON.stringify(step)}`);
-    if (keys[0] === 'until' && !checkCondition(step.until)) throw new Error(`step ${i + 1}: bad condition`);
+    if (keys.length !== 1 || !known.includes(keys[0])) throw new Error(`${where}step ${i + 1}: unknown ${JSON.stringify(step)}`);
+    if (keys[0] === 'repeat') {
+      const { times, steps: inner } = step.repeat ?? {};
+      if (nested || !Number.isInteger(times) || times < 1 || times > MAX_REPEAT || !Array.isArray(inner) || !inner.length) {
+        throw new Error(`${where}step ${i + 1}: repeat needs {times: 1..${MAX_REPEAT}, steps: [...]} and cannot nest`);
+      }
+      validateSteps(inner, true, `${where}repeat step ${i + 1} > `);
+    }
+    if (keys[0] === 'until' && !checkCondition(step.until)) throw new Error(`${where}step ${i + 1}: bad condition`);
     if (keys[0] === 'expect' && !(Array.isArray(step.expect) && step.expect.every(checkCondition))) {
-      throw new Error(`step ${i + 1}: expect needs [{path, op, value}]`);
+      throw new Error(`${where}step ${i + 1}: expect needs [{path, op, value}]`);
     }
   }
+}
+
+function validatePlan(plan) {
+  if (!plan || !Array.isArray(plan.steps) || !plan.steps.length) throw new Error('plan needs steps[]');
+  validateSteps(plan.steps, false);
   const query = plan.query ?? '';
   if (typeof query !== 'string' || !/^[A-Za-z0-9_=&]*$/.test(query)) throw new Error('plan query: letters, digits, _ = & only');
   return { viewport: plan.viewport ?? [1280, 720], touch: plan.touch === true, minFps: plan.minFps ?? 0, query, steps: plan.steps };
@@ -131,6 +144,9 @@ async function perform(page, step, ctx) {
       if (stats.stddev < BLANK_STDDEV) throw new Error(`capture ${arg} looks blank (luminance stddev ${stats.stddev})`);
       return;
     }
+    case 'repeat':
+      for (let i = 0; i < arg.times; i++) for (const inner of arg.steps) await perform(page, inner, ctx);
+      return;
     case 'touchTap': {
       const p = await canvasPoint(page, arg.slice(0, 2));
       await touch(page, 'touchStart', p);
