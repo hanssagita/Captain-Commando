@@ -240,17 +240,18 @@ def build_asahi():
     return b
 
 
-def build_oni():
-    b = Builder("Oni")
+def build_oni(name="Oni", skin=ONI_RED, skin_dark=ONI_RED_DARK, skin_light=ONI_RED_LIGHT, mane=MANE, club=True, fist_claws=True):
+    """Oni brawler. Colour params give recolour variants (Blue Oni); club=False / fist_claws=False bare the fists."""
+    b = Builder(name)
     cream = "#d9cfae"
 
     # feet with claws, thick legs
     for side, sx in (("L", -1), ("R", 1)):
         x = sx * 0.18
-        b.box(f"foot_{side}", (0.3, 0.44, 0.16), (x, -0.08, 0.08), ONI_RED_DARK, bevel=0.06)
+        b.box(f"foot_{side}", (0.3, 0.44, 0.16), (x, -0.08, 0.08), skin_dark, bevel=0.06)
         for i, dx in enumerate((-0.09, 0.0, 0.09)):
             b.rod(f"claw_{side}{i}", 0.035, 0.0, 0.12, (x + dx, -0.28, 0.07), (0, -1, 0.15), IVORY)
-        b.cone(f"leg_{side}", 0.15, 0.19, 0.66, (x, 0, 0.46), ONI_RED)
+        b.cone(f"leg_{side}", 0.15, 0.19, 0.66, (x, 0, 0.46), skin)
 
     # tiger-stripe loincloth + rope belt
     b.box("hips", (0.6, 0.34, 0.22), (0, 0, 0.84), TIGER, bevel=0.05)
@@ -263,61 +264,62 @@ def build_oni():
     b.torus("rope_belt", 0.32, 0.03, (0, 0, 0.97), cream)
 
     # torso: broad chest, belly, pecs, bead necklace
-    b.box("chest", (0.72, 0.4, 0.5), (0, 0, 1.2), ONI_RED, bevel=0.08)
-    b.sphere("belly", 0.3, (0, -0.04, 1.0), ONI_RED, scale=(1.1, 0.85, 0.9))
+    b.box("chest", (0.72, 0.4, 0.5), (0, 0, 1.2), skin, bevel=0.08)
+    b.sphere("belly", 0.3, (0, -0.04, 1.0), skin, scale=(1.1, 0.85, 0.9))
     for side, sx in (("L", -1), ("R", 1)):
-        b.sphere(f"pec_{side}", 0.17, (sx * 0.19, -0.17, 1.31), ONI_RED_LIGHT, scale=(1, 0.7, 0.8))
+        b.sphere(f"pec_{side}", 0.17, (sx * 0.19, -0.17, 1.31), skin_light, scale=(1, 0.7, 0.8))
     b.torus("necklace", 0.27, 0.05, (0, -0.03, 1.46), cream, rot=(math.radians(18), 0, 0))
 
     # arms, spiked shoulders, gold cuffs, clawed fists
     for side, sx in (("L", -1), ("R", 1)):
         x = sx * 0.47
-        b.sphere(f"shoulder_{side}", 0.2, (sx * 0.43, 0, 1.38), ONI_RED)
+        b.sphere(f"shoulder_{side}", 0.2, (sx * 0.43, 0, 1.38), skin)
         for i, d in enumerate(((0, 0, 1), (sx * 0.7, 0, 0.7), (sx * 0.3, 0.6, 0.7))):
             b.rod(f"stud_{side}{i}", 0.045, 0.0, 0.13, (sx * 0.43 + d[0] * 0.15, d[1] * 0.12, 1.38 + d[2] * 0.15),
                   d, STEEL)
-        b.cone(f"upperarm_{side}", 0.14, 0.17, 0.3, (x, 0, 1.2), ONI_RED)
-        b.cone(f"forearm_{side}", 0.115, 0.13, 0.27, (x, 0, 0.94), ONI_RED)
+        b.cone(f"upperarm_{side}", 0.14, 0.17, 0.3, (x, 0, 1.2), skin)
+        b.cone(f"forearm_{side}", 0.115, 0.13, 0.27, (x, 0, 0.94), skin)
         b.cone(f"cuff_{side}", 0.145, 0.145, 0.08, (x, 0, 0.84), GOLD)
-        b.sphere(f"fist_{side}", 0.16, (x, -0.03, 0.74), ONI_RED)
-        for i, dx in enumerate((-0.07, 0.0, 0.07)):
+        b.sphere(f"fist_{side}", 0.16, (x, -0.03, 0.74), skin)
+        for i, dx in enumerate((-0.07, 0.0, 0.07) if fist_claws else ()):
             b.rod(f"fclaw_{side}{i}", 0.025, 0.0, 0.1, (x + dx, -0.15, 0.7), (0, -1, -0.3), IVORY, verts=8)
 
     # head: big angry face, jaw, tusks, horns, ears, white mane
-    b.cone("neck", 0.12, 0.13, 0.12, (0, 0, 1.5), ONI_RED)
-    b.sphere("head", 0.32, (0, -0.01, 1.7), ONI_RED, scale=(1.05, 0.95, 1.0))
-    b.sphere("jaw", 0.21, (0, -0.1, 1.52), ONI_RED, scale=(1.15, 0.8, 0.7))
+    b.cone("neck", 0.12, 0.13, 0.12, (0, 0, 1.5), skin)
+    b.sphere("head", 0.32, (0, -0.01, 1.7), skin, scale=(1.05, 0.95, 1.0))
+    b.sphere("jaw", 0.21, (0, -0.1, 1.52), skin, scale=(1.15, 0.8, 0.7))
     for side, sx in (("L", -1), ("R", 1)):
         x = sx * 0.125
-        b.box(f"brow_{side}", (0.26, 0.1, 0.07), (sx * 0.12, -0.285, 1.775), ONI_RED_DARK, bevel=0.03,
+        b.box(f"brow_{side}", (0.26, 0.1, 0.07), (sx * 0.12, -0.285, 1.775), skin_dark, bevel=0.03,
               rot=(0, math.radians(22 * -sx), 0))
         b.sphere(f"eye_{side}", 0.062, (x, -0.29, 1.7), "#ffd84a", scale=(1, 0.5, 0.9), segs=12, rings=8)
         b.box(f"pupil_{side}", (0.018, 0.02, 0.075), (x, -0.32, 1.7), BLACK, bevel=0.003)
         b.rod(f"tusk_{side}", 0.05, 0.0, 0.2, (sx * 0.11, -0.3, 1.5), (sx * 0.12, -0.25, 1.0), IVORY)
-        b.rod(f"ear_{side}", 0.065, 0.0, 0.22, (sx * 0.33, 0.0, 1.72), (sx * 1.0, 0.1, 0.35), ONI_RED)
+        b.rod(f"ear_{side}", 0.065, 0.0, 0.22, (sx * 0.33, 0.0, 1.72), (sx * 1.0, 0.1, 0.35), skin)
         b.rod(f"horn_{side}", 0.08, 0.0, 0.34, (sx * 0.15, -0.08, 1.98), (sx * 0.35, -0.12, 1.0), IVORY)
-        b.cone(f"horn_base_{side}", 0.095, 0.085, 0.05, (sx * 0.15, -0.08, 1.98), ONI_RED_DARK)
-    b.sphere("nose", 0.065, (0, -0.315, 1.63), ONI_RED_DARK, scale=(1.2, 0.9, 0.9), segs=10, rings=6)
+        b.cone(f"horn_base_{side}", 0.095, 0.085, 0.05, (sx * 0.15, -0.08, 1.98), skin_dark)
+    b.sphere("nose", 0.065, (0, -0.315, 1.63), skin_dark, scale=(1.2, 0.9, 0.9), segs=10, rings=6)
     b.box("mouth", (0.3, 0.05, 0.07), (0, -0.3, 1.53), "#4a0f0f", bevel=0.012)
-    b.sphere("mane_back", 0.32, (0, 0.2, 1.74), MANE, scale=(1.0, 0.7, 0.9))
+    b.sphere("mane_back", 0.32, (0, 0.2, 1.74), mane, scale=(1.0, 0.7, 0.9))
     manes = (((-0.2, 0.2, 1.92), (-0.6, 0.8, 0.8)), ((0.2, 0.2, 1.92), (0.6, 0.8, 0.8)),
              ((0.0, 0.28, 1.97), (0.0, 1.0, 0.8)), ((-0.3, 0.12, 1.8), (-1.0, 0.6, 0.2)),
              ((0.3, 0.12, 1.8), (1.0, 0.6, 0.2)))
     for i, (base, d) in enumerate(manes):
-        b.rod(f"mane_{i}", 0.085, 0.0, 0.3, base, d, MANE)
+        b.rod(f"mane_{i}", 0.085, 0.0, 0.3, base, d, mane)
 
-    # kanabo spiked club in the right fist
-    hand = Vector((0.47, -0.03, 0.78))
-    d = Vector(tilt_dir(25)).normalized()
-    start = hand - d * 0.18
-    b.rod("kanabo", 0.05, 0.14, 1.05, tuple(start), tuple(d), CLUB)
-    side_axis = Vector((1, 0, 0))
-    up_axis = d.cross(side_axis).normalized()
-    for ring, t in enumerate((0.62, 0.8, 0.96)):
-        radius = 0.05 + (0.14 - 0.05) * t
-        for k, n in enumerate((side_axis, -side_axis, up_axis, -up_axis)):
-            base = start + d * (1.05 * t) + n * radius
-            b.rod(f"club_stud_{ring}{k}", 0.035, 0.0, 0.09, tuple(base), tuple(n), STEEL, verts=8)
+    if club:
+        # kanabo spiked club in the right fist
+        hand = Vector((0.47, -0.03, 0.78))
+        d = Vector(tilt_dir(25)).normalized()
+        start = hand - d * 0.18
+        b.rod("kanabo", 0.05, 0.14, 1.05, tuple(start), tuple(d), CLUB)
+        side_axis = Vector((1, 0, 0))
+        up_axis = d.cross(side_axis).normalized()
+        for ring, t in enumerate((0.62, 0.8, 0.96)):
+            radius = 0.05 + (0.14 - 0.05) * t
+            for k, n in enumerate((side_axis, -side_axis, up_axis, -up_axis)):
+                base = start + d * (1.05 * t) + n * radius
+                b.rod(f"club_stud_{ring}{k}", 0.035, 0.0, 0.09, tuple(base), tuple(n), STEEL, verts=8)
     return b
 
 
@@ -436,4 +438,5 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(PROJECT, "blender", "characters.blend"))
 
 
-main()
+if __name__ == "__main__":
+    main()

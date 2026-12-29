@@ -1,0 +1,21 @@
+{
+  "id": "enemy_oni_blue",
+  "role": "enemy",
+  "glb": "assets/characters/enemy_oni_blue.glb",
+  "source": "blender/build_enemies.py",
+  "max_tris": 6500,
+  "height_m": [1.8, 2.4],
+  "feet_z_tolerance": 0.03,
+  "center_tolerance_m": 0.25,
+  "max_mesh_objects": 16,
+  "max_materials": 16,
+  "max_file_kb": 1024,
+  "required_bones": [],
+  "required_animations": [],
+  "previews": [
+    "blender/previews/oni_blue_front.png",
+    "blender/previews/oni_blue_side.png",
+    "blender/previews/oni_blue_back.png"
+  ],
+  "notes": "Fast blue oni: recolour of build_oni (palette param), bare fists, 0.9 scale. godot_scene is added by the scene ticket (T10)."
+}

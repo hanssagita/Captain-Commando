@@ -1,5 +1,5 @@
 # Feature: Character asset pipeline (Blender → GLB → Godot)
-<!-- Last updated: 2026-12-29 (merge by material) -->
+<!-- Last updated: 2026-12-29 (merge by material, enemy roster) -->
 
 ## Where it lives
 - Build script: `blender/build_characters.py` (Asahi + Oni Grunt from primitives, Workbench preview renders)
@@ -19,6 +19,11 @@
 |---|---|---|---|---|---|
 | hero_asahi | 7118 | 12 (was 73) | 12 | 2.29 | 343 |
 | enemy_oni | 6710 | 13 (was 84) | 13 | 2.30 | 281 |
+
+## Enemy roster script (stage slice)
+- `blender/build_enemies.py` builds every id in `ROSTER` into `assets/characters/enemy_<id>.glb` + `blender/previews/<id>_{front,side,back}.png`; it imports helpers from `build_characters.py` (whose `main()` is now behind `if __name__ == "__main__"`). Each roster entry starts from a clean scene (`read_factory_settings`, `_mat_cache.clear()`).
+- `build_oni(name, skin, skin_dark, skin_light, mane, club, fist_claws)` is parameterised: Blue Oni = blue palette (wide value spread so limbs read), pale periwinkle mane (the near-black navy first tried vanished at small scale; evaluator 7/10), `club=False`, `fist_claws=False`, root scale 0.9 (6422 tris, budget 6500).
+- Lesson: when a new asset is a few triangles over its own budget, remove detail from the model; never raise the budget (a hook/classifier blocks loosening, and LOOP.md forbids it).
 
 ## Draw-call budget (stage slice)
 - `merge_by_material(builder)` in `blender/build_characters.py` joins every part that shares a material before export, so a character is one mesh object per material (hero 12, oni 13), not 73-84. Triangles are unchanged (7118 / 6710). Call it on EVERY new character before `export_glb`.
