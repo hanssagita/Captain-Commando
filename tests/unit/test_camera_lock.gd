@@ -17,6 +17,7 @@ func before_each() -> void:
 	hero = main.get_node("Hero") as Hero
 	camera = main.get_node("Camera") as FollowCamera
 	touch = main.get_node("TouchLayer/TouchControls") as TouchControls
+	(main.get_node("Stage") as StageManager).encounters = []  # these tests set the limits themselves
 	await wait_until(func() -> bool: return hero.is_on_floor(), LAND_FRAMES)
 
 

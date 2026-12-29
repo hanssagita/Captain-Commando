@@ -1,19 +1,21 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/hero_asahi.tscn" id="1_hero"]
 [ext_resource type="PackedScene" path="res://scenes/training_oni.tscn" id="2_dummy"]
 [ext_resource type="Script" path="res://scripts/follow_camera.gd" id="3_camera"]
 [ext_resource type="Script" path="res://scripts/touch_controls.gd" id="4_touch"]
+[ext_resource type="Script" path="res://scripts/stage_manager.gd" id="5_stage"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="6_hud"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(120, 1, 60)
+size = Vector3(140, 1, 60)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
 albedo_color = Color(0.24, 0.32, 0.27, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ground"]
 material = SubResource("StandardMaterial3D_ground")
-size = Vector3(120, 1, 60)
+size = Vector3(140, 1, 60)
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
 ground_bottom_color = Color(0.24, 0.32, 0.27, 1)
@@ -70,3 +72,13 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_touch")
 
+[node name="Stage" type="Node" parent="." node_paths=PackedStringArray("hero", "camera", "touch_controls")]
+script = ExtResource("5_stage")
+hero = NodePath("../Hero")
+camera = NodePath("../Camera")
+touch_controls = NodePath("../TouchLayer/TouchControls")
+
+[node name="Hud" type="CanvasLayer" parent="." node_paths=PackedStringArray("hero", "stage")]
+script = ExtResource("6_hud")
+hero = NodePath("../Hero")
+stage = NodePath("../Stage")

@@ -14,7 +14,7 @@
 
 ## Layout (`StageManager.ENCOUNTERS`, copied into `encounters`)
 - E1 lock 10: Oni R, Oni L (+2.5 s). E2 lock 26: Karakasa R, Karakasa L (+0.5), Kappa R (+4). E3 lock 42: Blue Oni R, Kappa L (+1), Oni R (+5), Karakasa L (+6).
-- Debug provider (not yet wired in `main.tscn`; node name must be `Stage` there): `encounter, locked, alive, spawned, phase` (WALK / FIGHT / ADVANCE / END / GAME_OVER).
+- Debug provider (node `Stage` in `main.tscn`): `encounter, locked, alive, spawned, phase` (WALK / FIGHT / ADVANCE / END / GAME_OVER).
 
 ## Phases and end zone
 - `Phase`: WALK -> FIGHT (locked) -> ADVANCE (after each clear; the HUD shows "GO ->") -> WALK once the hero is `GO_HIDE_DISTANCE` (4 m) past the cleared lock.
@@ -23,7 +23,7 @@
 
 ## Game over and retry
 - `hero.died` -> phase GAME_OVER (spawning/limits freeze). After `RETRY_DELAY` (1 s) a held/pressed J, X, Space, or touch HIT/JUMP -> `Engine.time_scale = 1.0` then `on_retry` (default `reload_current_scene`).
-- `touch_controls` export must be wired in `main.tscn` (T14). `on_retry` is a Callable so tests never reload the runner scene; it fires once (physics processing stops).
+- `touch_controls` is wired in `main.tscn` via `node_paths`. `on_retry` is a Callable so tests never reload the runner scene; it fires once (physics processing stops).
 
 ## Debug start (`?stage_start=N`)
 - Only in web + debug builds (`OS.has_feature("web") and OS.is_debug_build()`), read via `JavaScriptBridge`. N is 1-based: N=1..3 stands `SKIP_LEAD_IN` (3 m) before that encounter's lock; N>3 stands before the gate with end-zone limits (phase ADVANCE). Nothing else changes: no invulnerability, no auto-kills.
@@ -33,9 +33,13 @@
 - `ARENA_HALF_WIDTH` is 5.5 (was 7): at 1280x720 the main camera shows ~96 px/m on the mid lane (z=0), so the hero at the arena edge must stay within +-6.25 m of the pinned camera. `tests/unit/test_arena_framing.gd` projects the edges by hand (the headless test viewport is square, so `unproject_position` would lie).
 - KNOWN LIMIT: the front lane (z=+3.5) is only ~4 m from the camera, where the visible half-width is about 3.9 m at 16:9 (less than the +-6 m arena edge), so a hero or enemy on the front lane can still leave the screen during a lock. Needs a camera/lane decision (pull the camera back during locks, or shrink the lane); flagged for the human playtest.
 
+## Scene wiring (T14a)
+- `main.tscn` has node `Stage` (exports hero / camera / touch_controls) and `Hud` (hero / stage) after `TouchLayer`, so Hero and Camera are ready first. Ground is 140 m wide (x -70..70; the end wall is at 57). The old static `Oni` is still there until T14b.
+- Tests that set camera/hero limits by hand (`test_camera_lock.gd`) clear `Stage.encounters`, otherwise crossing x=10 would re-pin the camera.
+
 ## Gotchas
 - Spawns are consumed in array order: list them by ascending `delay`.
 - A spawn that fails to load/cast logs `push_error` and is skipped (counts as spawned), so a broken layout still unlocks.
 - Set `position` BEFORE `add_child` (overlapping bodies make one ride the other as a platform).
 - Spawn lanes cycle `LANE_Z` so same-time spawns on one side do not stack.
-- Not done yet (later tickets): HUD, the `Stage` node in `main.tscn` (T14).
+- Not done yet: T14b replaces the static `Oni`; street dressing (T15-T16); stage playtest plans (T17); a web screenshot of the GO prompt and END banner.

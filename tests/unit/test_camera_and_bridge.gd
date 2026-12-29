@@ -39,5 +39,7 @@ func test_debug_bridge_snapshot_lists_providers() -> bool:
 	var snap: Dictionary = bridge.call("snapshot")
 	assert_true(snap.has("Hero"), "snapshot has Hero")
 	assert_true(snap.has("Oni"), "snapshot has Oni")
+	assert_true(snap.has("Stage"), "snapshot has Stage")
+	assert_true(snap.has("Hud"), "snapshot has Hud")
 	assert_eq(snap.get("ready"), true, "ready flag")
 	return true

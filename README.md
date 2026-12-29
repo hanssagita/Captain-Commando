@@ -36,7 +36,7 @@ Captain Commando/
 ├─ export_presets.cfg       # "Web" export preset -> build/web/index.html
 ├─ icon.svg
 ├─ scenes/
-│  ├─ main.tscn             # Node3D root: Ground, Sun, Hero, Oni, Camera, WorldEnv, TouchLayer
+│  ├─ main.tscn             # Node3D root: Ground, Sun, Hero, Oni, Camera, WorldEnv, TouchLayer, Stage, Hud
 │  └─ hero_asahi / enemy_oni / training_oni / training_dummy .tscn
 ├─ scripts/
 │  ├─ hero.gd               # brawler hero: lane move, jump, 3-hit combo, hit-stop (class_name Hero)
@@ -62,7 +62,7 @@ Captain Commando/
 ### Scene tree (`scenes/main.tscn`)
 ```
 main (Node3D)
-├─ Ground (StaticBody3D)  ── GroundMesh, GroundShape   120x1x60 box, top at y=0
+├─ Ground (StaticBody3D)  ── GroundMesh, GroundShape   140x1x60 box, top at y=0
 ├─ Sun (DirectionalLight3D)                             shadows on
 ├─ Hero (hero_asahi.tscn, hero.gd)      ── Shape, Visual/Model (GLB), Hitbox   capsule r=0.4 h=1.8
 ├─ Oni (training_oni.tscn, training_dummy.gd) ── Shape, Visual/Model (GLB), Hurtbox, Label
