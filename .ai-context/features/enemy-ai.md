@@ -1,11 +1,11 @@
 # Feature: Stage enemies (Enemy + EnemyStats)
-<!-- Last updated: 2026-12-29 (approach, swing, slots, hurt, KO) -->
+<!-- Last updated: 2026-12-29 (approach, swing, slots, hurt, KO, wrapper scenes) -->
 
 ## Where it lives
 - Script: `scripts/enemy.gd` (`class_name Enemy`, CharacterBody3D), numbers in `scripts/enemy_stats.gd` (`EnemyStats` Resource)
 - Per-type data: `scripts/stats/<kind>.tres` (kept under `scripts/` because L1's action surface has no `resources/`)
-- Base scene: `scenes/enemy.tscn` (capsule, Hurtbox layer 4, empty `Visual`, group `enemies`); wrappers per monster inherit it (T10)
-- Tests: `tests/unit/test_enemy_ai.gd` (stats setup, approach + facing, hurt/KO, swing timing, miss, cancel, slot cap of 2 with 4 attackers, hold-back gets a turn, slot release, windup lean; the yellow tint is checked by eye in screenshots only)
+- Base scene: `scenes/enemy.tscn` (capsule, Hurtbox layer 4, empty `Visual`, group `enemies`); monster wrappers are INHERITED scenes: `scenes/enemy_oni_blue.tscn`, `enemy_karakasa.tscn`, `enemy_kappa.tscn` = `instance=enemy.tscn` + `stats = <kind>.tres` + `Visual/Model` (GLB, same 90 deg basis and -1.0 y offset as the Oni wrapper). The Oni Grunt wrapper `enemy_oni.tscn` still runs `training_dummy.gd` until the stage-wiring ticket retrofits it
+- Tests: `tests/unit/test_enemy_scenes.gd` (wrappers load with stats + model, feet on the ground, flash overlay), `tests/unit/test_enemy_ai.gd` (stats setup, approach + facing, hurt/KO, swing timing, miss, cancel, slot cap of 2 with 4 attackers, hold-back gets a turn, slot release, windup lean; the yellow tint is checked by eye in screenshots only)
 
 ## Key flows
 - `APPROACH`: finds the node in group `hero` (cached, re-resolved if freed), faces it (`facing` -1/+1, `Visual` yaw 0 or PI), walks X until `STOP_DISTANCE_X` (1.1 m) and aligns Z within `Z_TOLERANCE`, at `stats.move_speed`. Z is clamped to `Hero.LANE_HALF_DEPTH`.
@@ -19,6 +19,8 @@
 - **Soft-lock guard:** below `FALL_KILL_Y` (-8) an enemy is `_die()`d (defeated emitted once). Needed because DOWN enemies are invulnerable and enemies have no X bound; the stage waits for every `defeated`.
 - **Roster data** (`scripts/stats/*.tres`, all pass `test_every_monster_stats_resource_is_sane_and_distinct`): `oni` Oni Grunt (60 HP, 1.8 m/s, slow heavy club, 14 dmg), `oni_blue` Blue Oni (45 HP, 3.2, quick 8 dmg), `karakasa` Karakasa (30 HP, 3.6, hops, lunge 7 m/s from 2.2 m, 7 dmg), `kappa` Kappa (55 HP, 2.6, lunge 6 m/s, 0.7 s recovery = punishable, 10 dmg). `hop = true` bobs `Visual.position.y` while walking. Numbers are starting values to tune by playing.
 - A dead hero is left alone.
+
+- Karakasa overrides `Hurtbox/HurtboxShape` with a 1.6 x 2.3 x 1.4 box (its canopy is ~1.5 m wide); overriding a shape needs its own sub_resource in the wrapper because sub-resources are shared between instances.
 
 ## Conventions / gotchas
 - `EnemyStats` .tres files are shared Resources: never mutate `enemy.stats` in a test or in gameplay, it leaks into every enemy of that type.

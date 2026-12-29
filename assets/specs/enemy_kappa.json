@@ -3,6 +3,7 @@
   "role": "enemy",
   "glb": "assets/characters/enemy_kappa.glb",
   "source": "blender/build_enemies.py",
+  "godot_scene": "scenes/enemy_kappa.tscn",
   "max_tris": 5000,
   "height_m": [1.5, 2.3],
   "feet_z_tolerance": 0.03,
@@ -17,5 +18,5 @@
     "blender/previews/kappa_side.png",
     "blender/previews/kappa_back.png"
   ],
-  "notes": "Crouching green river yokai: water dish on the head, golden beak, shell on the back, long webbed arms. godot_scene is added by the scene ticket (T10)."
+  "notes": "Crouching green river yokai: water dish on the head, golden beak, shell on the back, long webbed arms."
 }

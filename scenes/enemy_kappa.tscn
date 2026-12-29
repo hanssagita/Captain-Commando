@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://scripts/stats/kappa.tres" id="2_stats"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemy_kappa.glb" id="3_model"]
+
+[node name="Kappa" instance=ExtResource("1_base")]
+stats = ExtResource("2_stats")
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("3_model")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, -1.0, 0)

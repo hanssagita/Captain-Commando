@@ -33,6 +33,8 @@
 - Specs `max_mesh_objects` is now 16 for both existing characters; new enemies use <= 20. Tightening is allowed, loosening is not (LOOP.md section 3).
 - Why: the stage shows up to 4 enemies + the hero at once; unmerged that is ~400 draw calls on mobile web.
 
+- Wrapper scenes: the three new enemy specs now carry `godot_scene` (`scenes/enemy_<id>.tscn`), so `tests/asset/test_assets.gd` loads and instantiates each wrapper. A spec's `godot_scene` must exist before the field is added.
+
 ## Open art notes (asset-evaluator 8/10 each, 2026-12-29, pre-existing)
 - Asahi: ponytail not readable as a separate shape; haori reads royal blue, close in value to the hakama.
 - Oni: mane renders grey not white (brief says white); chest/belly seams; club near-black.

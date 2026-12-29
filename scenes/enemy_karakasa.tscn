@@ -1,0 +1,17 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="1_base"]
+[ext_resource type="Resource" path="res://scripts/stats/karakasa.tres" id="2_stats"]
+[ext_resource type="PackedScene" path="res://assets/characters/enemy_karakasa.glb" id="3_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox_wide"]
+size = Vector3(1.6, 2.3, 1.4)
+
+[node name="Karakasa" instance=ExtResource("1_base")]
+stats = ExtResource("2_stats")
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("3_model")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, -1.0, 0)
+
+[node name="HurtboxShape" parent="Hurtbox" index="0"]
+shape = SubResource("BoxShape3D_hurtbox_wide")

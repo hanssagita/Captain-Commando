@@ -3,6 +3,7 @@
   "role": "enemy",
   "glb": "assets/characters/enemy_karakasa.glb",
   "source": "blender/build_enemies.py",
+  "godot_scene": "scenes/enemy_karakasa.tscn",
   "max_tris": 4500,
   "height_m": [1.6, 2.4],
   "feet_z_tolerance": 0.03,
@@ -17,5 +18,5 @@
     "blender/previews/karakasa_side.png",
     "blender/previews/karakasa_back.png"
   ],
-  "notes": "Hopping paper-umbrella yokai: vermilion canopy with ivory ribs, one big eye, long tongue, single leg on a wooden geta. godot_scene is added by the scene ticket (T10)."
+  "notes": "Hopping paper-umbrella yokai: vermilion canopy with ivory ribs, one big eye, long tongue, single leg on a wooden geta."
 }
