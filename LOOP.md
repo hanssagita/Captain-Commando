@@ -39,7 +39,7 @@ returns to SPEC to add or reorder tickets; it does not widen itself.
 | **L2** asset | Blender build scripts, GLB, specs | `asset` | 4 | 200 | `blender/`, `assets/`, `tests/asset/` |
 | **L3** web | export settings, browser plans | `web` | 3 | 50 | `export_presets.cfg`, `project.godot`, `tools/loop/web/plans/` |
 | **L4** integration | wire assets + code (anim trees, scenes) | `full` | 4 | 150 | `scenes/`, `scripts/`, `tests/`, `assets/specs/`, `tools/loop/web/plans/` |
-| **LH** harness | change the harness itself | `harness` | 4 | 250 | `tools/loop/`, `tests/framework/`, `tests/tools/`, `tests/run_tests.gd`, `.claude/`, `AGENTS.md`, `LOOP.md` |
+| **LH** harness | change the harness itself | `harness` | 4 | 250 | `.github/`, `tools/loop/`, `tests/framework/`, `tests/tools/`, `tests/run_tests.gd`, `.claude/`, `AGENTS.md`, `LOOP.md` |
 
 \* Changed text lines since the loop's base commit. Binaries, `.import`, `.uid`, Markdown, `docs/`
 and `.ai-context/` do not count. Source of truth: `tools/loop/toolchain.json`.

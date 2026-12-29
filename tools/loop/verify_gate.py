@@ -10,6 +10,7 @@ Tiers (each includes only what it lists; see LOOP.md):
   asset    import, Blender spec validation, previews + contact sheet, Godot asset tests
   web      import, debug + release web export, artifact checks, browser playtests
   full     code + asset + web
+  brand    branding scan: no retired project name / identifier in any tracked file (a burn-down meter)
   harness  selftest: proves every checker can FAIL (broken test, broken script, bad asset spec,
            bad playtest plan) and then that the real suites pass
 
@@ -28,11 +29,11 @@ from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from looplib import config  # noqa: E402
+from looplib import branding, config  # noqa: E402
 from looplib.gates import Gate  # noqa: E402
 from looplib.proc import StepResult, rel, run  # noqa: E402
 
-TIERS = ("fast", "code", "asset", "web", "full", "harness")
+TIERS = ("fast", "code", "asset", "web", "full", "harness", "brand")
 EXIT_PASS, EXIT_FAIL, EXIT_SETUP = 0, 1, 2
 
 
@@ -46,6 +47,8 @@ def plan_steps(gate: Gate, tier: str) -> list[Callable[[], StepResult]]:
     asset.append(lambda: gate.godot_tests("asset"))
     web = [gate.godot_import, lambda: gate.export(debug=True), lambda: gate.export(debug=False), gate.web_artifacts]
     web += [lambda p=plan: gate.playtest(p) for plan in web_plans]
+    if tier == "brand":
+        return [gate.branding_scan]
     if tier == "fast":
         return [gate.compile_check, lambda: gate.godot_tests("unit")]
     if tier == "code":
@@ -110,8 +113,29 @@ def harness_steps(gate: Gate) -> list[Callable[[], StepResult]]:
     nested_must_fail = rejected_plan("nested_repeat", {"steps": [{"repeat": {"times": 2, "steps": [
         {"repeat": {"times": 2, "steps": [{"wait": 10}]}}]}}]})
 
+    def branding_must_catch() -> StepResult:
+        start = time.monotonic()
+        sample = gate.evidence / "selftest_branding"  # written here, not a fixture
+        sample.mkdir(parents=True, exist_ok=True)
+        retired = "Captain" + " Commando"  # built at run time so this file is clean itself
+        (sample / "dirty.md").write_text(f"# {retired}\n", encoding="utf-8")
+        (sample / "typo.md").write_text("Captain" + "-Comando\n", encoding="utf-8")
+        (sample / "clean.md").write_text("# Oni Rush\n", encoding="utf-8")
+        (sample / "env.md").write_text("set CC" + "_GODOT and CC" + "_ANYTHING_NEW\n", encoding="utf-8")
+        (sample / "state.md").write_text("window.__cc" + "_state\n", encoding="utf-8")
+        (sample / "schema.md").write_text("cc" + "-gate/1\n", encoding="utf-8")
+        (sample / ("captain" + "_commando.md")).write_text("fine content, retired file name\n", encoding="utf-8")
+        cfg = gate.tc.raw["branding"]
+        names = sorted(p.name for p in sample.iterdir())
+        dirty = {"dirty.md", "typo.md", "env.md", "state.md", "schema.md", "captain" + "_commando.md"}
+        caught = {h.path for h in branding.scan(sample, names, cfg["forbidden"], [])}
+        allowed = branding.scan(sample, names, cfg["forbidden"], sorted(dirty))
+        ok = caught == dirty and not allowed
+        return StepResult("selftest_branding_scan_catches_retired_name", ok, time.monotonic() - start,
+                          "" if ok else f"caught={sorted(caught)} allowed_hits={allowed}", rel(sample))
+
     return [gate.godot_version, gate.godot_import, runner_must_fail, compile_must_fail, asset_must_fail,
-            plan_must_fail, query_must_fail, repeat_must_fail, nested_must_fail, gate.compile_check, lambda: gate.godot_tests("unit"), lambda: gate.godot_tests("asset")]
+            plan_must_fail, query_must_fail, repeat_must_fail, nested_must_fail, branding_must_catch, gate.compile_check, lambda: gate.godot_tests("unit"), lambda: gate.godot_tests("asset")]
 
 
 def main() -> int:

@@ -22,6 +22,7 @@ Any agent (Claude Code, Codex, Cursor, …) follows this file. Loop rules: `LOOP
 | Asset gate (~9 s) | `python tools/loop/verify_gate.py --tier asset` |
 | Web gate: export + browser (~190 s) | `python tools/loop/verify_gate.py --tier web` |
 | Everything | `python tools/loop/verify_gate.py --tier full` |
+| Branding scan (no retired names) | `python tools/loop/verify_gate.py --tier brand` |
 | Prove the checkers can fail | `python tools/loop/verify_gate.py --tier harness` |
 | Start / verify / finish a loop | `python tools/loop/run_loop.py start --loop L1 --goal "..."` · `verify` · `status` · `finish --commit` · `abort --reason "..."` |
 | Run some tests | `godot --headless --path . --fixed-fps 60 --script res://tests/run_tests.gd -- --suite unit --filter hero` |
@@ -47,6 +48,7 @@ Evidence for every run: `build/evidence/<timestamp>-<tier>/` (logs, `summary.jso
 | `assets/characters/*.glb`, `assets/specs/*.json` | generated models + their budgets | L2 |
 | `export_presets.cfg` | Web preset | L3 |
 | `tools/loop/` | gate, loop runner, hooks, web playtest (`.gdignore`d) | LH |
+| `.github/` | CI, Pages deploy, issue templates | LH |
 | `docs/` | design brief, feature specs, rubrics | spec step |
 | `.ai-context/` | durable memory: skill map, ADRs, feature notes | every loop |
 

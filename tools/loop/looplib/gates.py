@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-from . import diff_budget
+from . import branding, diff_budget
 from .config import LOOP_DIR, ROOT, SetupError, Toolchain
 from .proc import StepResult, error_lines, rel, run, tail
 
@@ -95,6 +95,17 @@ class Gate:
             problems.append(f"build {total_mb:.1f} MB > {web['max_total_mb']} MB")
         return StepResult("web_artifacts", not problems, time.monotonic() - start, "\n".join(problems), "",
                           {"pck_mb": round(pck_mb, 2), "total_mb": round(total_mb, 2)})
+
+    def branding_scan(self) -> StepResult:
+        start = time.monotonic()
+        cfg = self.tc.raw["branding"]
+        hits = branding.scan(ROOT, branding.tracked_files(ROOT), cfg["forbidden"], cfg["allow"])
+        log = self.evidence / "branding_scan.log"
+        log.write_text("\n".join(str(h) for h in hits) or "clean", encoding="utf-8")
+        shown = [str(h) for h in hits[:branding.MAX_REPORTED]]
+        more = [f"... and {len(hits) - branding.MAX_REPORTED} more (see log)"] if len(hits) > branding.MAX_REPORTED else []
+        return StepResult("branding_scan", not hits, time.monotonic() - start, "\n".join(shown + more), rel(log),
+                          {"hits": len(hits), "files": len({h.path for h in hits})})
 
     def playtest(self, plan: str) -> StepResult:
         web = self.tc.raw["web"]

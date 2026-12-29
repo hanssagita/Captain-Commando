@@ -19,6 +19,15 @@
     "max_pck_mb": 25,
     "max_total_mb": 60
   },
+  "branding": {
+    "forbidden": [
+      "captain[\\s_.-]*comm?ando",
+      "\\bCC_[A-Z][A-Z_]+\\b",
+      "__cc_stat[e]",
+      "\\bcc-[a-z-]+/[0-9]"
+    ],
+    "allow": [".claude/PRPs/plans/oni-rush-rebrand.plan.md"]
+  },
   "smoke_frames": 300,
   "log_error_patterns": ["SCRIPT ERROR", "ERROR:", "Parse Error", "USER ERROR"],
   "log_ignore": ["resources still in use at exit"],
@@ -36,7 +45,7 @@
     "L4": {"name": "integration", "tier": "full", "budget": 150, "max_iterations": 4,
            "paths": ["scenes/", "scripts/", "tests/", "assets/specs/", "tools/loop/web/plans/"]},
     "LH": {"name": "harness", "tier": "harness", "budget": 250, "max_iterations": 4,
-           "paths": ["tools/loop/", "tests/framework/", "tests/tools/", "tests/run_tests.gd", ".claude/", "AGENTS.md", "LOOP.md"]}
+           "paths": [".github/", "tools/loop/", "tests/framework/", "tests/tools/", "tests/run_tests.gd", ".claude/", "AGENTS.md", "LOOP.md"]}
   },
   "feature_notes": {
     "scripts/hero.gd": "hero-combat.md",
