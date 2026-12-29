@@ -17,3 +17,4 @@ damage = 14
 knockback = 5.0
 reach = 1.6
 lunge_speed = 0.0
+hop = false

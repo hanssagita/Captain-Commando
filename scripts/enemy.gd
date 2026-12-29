@@ -16,6 +16,8 @@ const HIT_COLOR: Color = Color(1.0, 0.25, 0.2, 0.0)
 const HIT_SQUASH: Vector3 = Vector3(1.1, 0.9, 1.1)
 const KO_TIME: float = 0.9
 const DOWN_TIME: float = 0.7
+const HOP_HEIGHT: float = 0.4
+const HOP_RATE: float = 9.0
 const FALL_KILL_Y: float = -8.0
 const WAKE_INVULN_TIME: float = 0.4
 const KO_PITCH: float = PI * 0.5
@@ -51,6 +53,7 @@ var _cooldown: float = 0.0
 var _swing_landed: bool = false
 var _down_timer: float = 0.0
 var _wake_invuln: float = 0.0
+var _hop_phase: float = 0.0
 
 @onready var _visual: Node3D = $Visual
 @onready var _hitbox: Area3D = $Hitbox
@@ -107,12 +110,21 @@ func _process(delta: float) -> void:
 	else:
 		_overlay.albedo_color = Color(HIT_COLOR, FLASH_MAX_ALPHA * _flash / FLASH_TIME)
 	if state != State.DEAD:
+		_update_hop(delta)
 		_visual.rotation.z = lerpf(_visual.rotation.z, _lean_target(), clampf(LEAN_RATE * delta, 0.0, 1.0))
 		return
 	_visual.rotation.z = move_toward(_visual.rotation.z, -KO_PITCH, KO_FALL_RATE * delta)
 	_ko_timer -= delta
 	if _ko_timer <= 0.0:
 		queue_free()
+
+
+func _update_hop(delta: float) -> void:
+	var hopping: bool = stats.hop and state == State.APPROACH and velocity.length() > 0.1
+	if hopping:
+		_hop_phase += HOP_RATE * delta
+	var height: float = absf(sin(_hop_phase)) * HOP_HEIGHT if hopping else 0.0
+	_visual.position.y = lerpf(_visual.position.y, height, clampf(LEAN_RATE * delta, 0.0, 1.0))
 
 
 func _lean_target() -> float:

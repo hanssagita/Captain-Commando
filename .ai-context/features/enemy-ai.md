@@ -17,6 +17,7 @@
 - **Telegraph:** `WINDUP` leans the `Visual` back (`LEAN_BACK`) and tints it yellow (`TELEGRAPH_COLOR`); `ACTIVE` leans forward. Hit flash is red. Both use the shared `material_overlay`.
 - **Knockdown:** a non-lethal hit with `launch > 0` (the hero's 3rd combo hit) -> `DOWN`: invulnerable while airborne and lying (`DOWN_TIME` 0.7 s counted only once landed), tips over, then `APPROACH` with `WAKE_INVULN_TIME` 0.4 s of invulnerability. This is the anti-juggle rule. A lethal launcher goes straight to `DEAD`.
 - **Soft-lock guard:** below `FALL_KILL_Y` (-8) an enemy is `_die()`d (defeated emitted once). Needed because DOWN enemies are invulnerable and enemies have no X bound; the stage waits for every `defeated`.
+- **Roster data** (`scripts/stats/*.tres`, all pass `test_every_monster_stats_resource_is_sane_and_distinct`): `oni` Oni Grunt (60 HP, 1.8 m/s, slow heavy club, 14 dmg), `oni_blue` Blue Oni (45 HP, 3.2, quick 8 dmg), `karakasa` Karakasa (30 HP, 3.6, hops, lunge 7 m/s from 2.2 m, 7 dmg), `kappa` Kappa (55 HP, 2.6, lunge 6 m/s, 0.7 s recovery = punishable, 10 dmg). `hop = true` bobs `Visual.position.y` while walking. Numbers are starting values to tune by playing.
 - A dead hero is left alone.
 
 ## Conventions / gotchas

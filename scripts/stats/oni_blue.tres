@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Blue Oni"
+max_health = 45
+move_speed = 3.2
+stun_time = 0.3
+attack_range = 1.4
+windup = 0.3
+active = 0.12
+recovery = 0.45
+cooldown = 0.8
+damage = 8
+knockback = 3.5
+reach = 1.4
+lunge_speed = 0.0
+hop = false

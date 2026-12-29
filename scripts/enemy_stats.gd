@@ -1,6 +1,6 @@
 class_name EnemyStats
 extends Resource
-## Per-type numbers for Enemy; one .tres per monster in res://resources/enemies/.
+## Per-type numbers for Enemy; one .tres per monster in res://scripts/stats/.
 
 @export var display_name: String = "Enemy"
 @export var max_health: int = 60
@@ -16,3 +16,5 @@ extends Resource
 @export var knockback: float = 4.0
 @export var reach: float = 1.6
 @export var lunge_speed: float = 0.0
+## Bobs the model up and down while walking (Karakasa).
+@export var hop: bool = false

@@ -249,3 +249,41 @@ func test_falling_out_of_the_world_counts_as_defeated() -> bool:
 	assert_eq(enemy.state, Enemy.State.DEAD, "dead")
 	return true
 
+
+func test_every_monster_stats_resource_is_sane_and_distinct() -> bool:
+	var names: Array[String] = []
+	for kind: String in ["oni", "oni_blue", "karakasa", "kappa"]:
+		var stats: EnemyStats = load("res://scripts/stats/%s.tres" % kind) as EnemyStats
+		assert_not_null(stats, "%s loads as EnemyStats" % kind)
+		if stats == null:
+			continue
+		assert_true(stats.max_health > 0 and stats.max_health <= 200, "%s health in range" % kind)
+		assert_true(stats.move_speed > 0.0 and stats.move_speed <= 6.0, "%s speed in range" % kind)
+		assert_true(stats.windup <= 1.5 and stats.cooldown > 0.3 and stats.stun_time > 0.1, "%s timings in range" % kind)
+		assert_true(stats.damage < 30 and stats.knockback > 0.0, "%s damage / knockback" % kind)
+		assert_eq(stats.hop, kind == "karakasa", "%s hop flag" % kind)
+		assert_eq(stats.lunge_speed > 0.0, kind == "karakasa" or kind == "kappa", "%s lunge flag" % kind)
+		assert_gt(stats.windup, 0.1, "%s windup is long enough to read" % kind)
+		assert_gt(stats.active, 0.05, "%s active window" % kind)
+		assert_gt(stats.recovery, 0.2, "%s recovery (punish window)" % kind)
+		assert_gt(stats.damage, 0, "%s damage" % kind)
+		assert_gt(stats.reach, 0.5, "%s reach" % kind)
+		assert_true(stats.attack_range >= Enemy.STOP_DISTANCE_X, "%s starts swings from at least stop distance" % kind)
+		assert_false(names.has(stats.display_name), "%s has a unique name" % kind)
+		names.append(stats.display_name)
+	assert_eq(names.size(), 4, "four monster types")
+	return true
+
+
+func test_karakasa_hops_while_approaching() -> bool:
+	var hopper: Enemy = (load(ENEMY_SCENE) as PackedScene).instantiate() as Enemy
+	hopper.stats = load("res://scripts/stats/karakasa.tres") as EnemyStats
+	hopper.position = Vector3(10.0, 1.0, -1.5)
+	add_child(hopper)
+	var top: float = 0.0
+	for _i: int in 60:
+		await physics_frames(1)
+		top = maxf(top, (hopper.get_node("Visual") as Node3D).position.y)
+	assert_gt(top, 0.1, "visual bobs upward while hopping")
+	return true
+

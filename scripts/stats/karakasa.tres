@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Karakasa"
+max_health = 30
+move_speed = 3.6
+stun_time = 0.25
+attack_range = 2.2
+windup = 0.35
+active = 0.25
+recovery = 0.5
+cooldown = 1.4
+damage = 7
+knockback = 3.0
+reach = 1.5
+lunge_speed = 7.0
+hop = true
