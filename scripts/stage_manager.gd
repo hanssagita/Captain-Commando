@@ -10,6 +10,7 @@ signal enemy_spawned(enemy: Enemy)
 enum Phase { WALK, FIGHT, ADVANCE, END, GAME_OVER }
 
 const ARENA_HALF_WIDTH: float = 5.5  # on screen at 1280x720, mid lane only (~96 px/m); test_arena_framing
+const START_LEFT_LIMIT: float = -8.0  # left wall at the start: the street scenery begins further left
 const END_X: float = 54.0
 const HERO_END_PAD: float = 3.0
 const CAMERA_END_MARGIN: float = 2.0
@@ -62,9 +63,11 @@ var _free_limits: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group(&"debug_state")
-	if hero == null:
+	if hero == null or camera == null:
 		return
 	hero.died.connect(_on_hero_died)
+	hero.x_min = START_LEFT_LIMIT
+	camera.min_x = START_LEFT_LIMIT
 	# Debug-only shortcut for web playtests (ADR 008): never active in release builds.
 	if OS.has_feature("web") and OS.is_debug_build():
 		var start: int = parse_stage_start(JavaScriptBridge.eval(STAGE_START_JS))

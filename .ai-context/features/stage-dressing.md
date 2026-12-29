@@ -1,5 +1,5 @@
 # Feature: Stage dressing (Lantern Street greybox)
-<!-- Last updated: 2026-12-29 (T15a: street, backdrop, dusk) -->
+<!-- Last updated: 2026-12-29 (T15b: shopfronts, left wall) -->
 
 ## Where it lives
 - Script: `scripts/stage_dressing.gd` (`class_name StageDressing`, Node3D; node `Dressing` in `main.tscn`). It builds everything in `_ready` (no editor-authored meshes), so the layout is constants at the top of the file.
@@ -7,7 +7,8 @@
 - Tests: `tests/unit/test_stage_dressing.gd`.
 
 ## Contents (T15)
-- `Street` cobble strip (x -20..68, 12 m deep from z -7.5 to 4.5 so no bare ground shows behind the shops, 1 cm thick, no shadow, no collider) and `Backdrop` wall at z = -6. Shopfronts come in T15b.
+- `Street` cobble strip (x -30..68, 12 m deep from z -7.5 to 4.5 so no bare ground shows behind the shops, 1 cm thick, no shadow, no collider) and `Backdrop` wall at z = -6. Nine `ShopN` shopfronts every 9 m from x = -15 at z = -5 (wall + prism `Roof` + `Noren` curtain; the noren front at z = -4.14 stays behind the lane edge at -3.5). Wall colours cycle through three muted tones.
+- The start has a left wall at `StageManager.START_LEFT_LIMIT` (-8) so the player never sees the scenery end; the street starts at x = -30, past the widest view from x = -8 (16:9 sees to ~-19, a 21:9 phone to ~-21; test keeps 14 m of margin).
 - The slab is 1 cm, not 0: coplanar with the ground top would z-fight, and the hero model sole is at y = 0, so feet sink ~1 cm (invisible).
 - Palette: background is deliberately desaturated/dark so the saturated hero and enemies read first. Shop names/signage are NOT used (originality, no brands).
 

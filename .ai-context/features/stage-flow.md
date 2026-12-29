@@ -15,6 +15,7 @@
 ## Layout (`StageManager.ENCOUNTERS`, copied into `encounters`)
 - E1 lock 10: Oni R, Oni L (+2.5 s). E2 lock 26: Karakasa R, Karakasa L (+0.5), Kappa R (+4). E3 lock 42: Blue Oni R, Kappa L (+1), Oni R (+5), Karakasa L (+6).
 - Debug provider (node `Stage` in `main.tscn`): `encounter, locked, alive, spawned, phase` (WALK / FIGHT / ADVANCE / END / GAME_OVER).
+- Start of the stage: `_ready` sets `hero.x_min` and `camera.min_x` to `START_LEFT_LIMIT` (-8); encounters capture and restore it like any other free limit.
 
 ## Phases and end zone
 - `Phase`: WALK -> FIGHT (locked) -> ADVANCE (after each clear; the HUD shows "GO ->") -> WALK once the hero is `GO_HIDE_DISTANCE` (4 m) past the cleared lock.
@@ -28,6 +29,7 @@
 ## Debug start (`?stage_start=N`)
 - Only in web + debug builds (`OS.has_feature("web") and OS.is_debug_build()`), read via `JavaScriptBridge`. N is 1-based: N=1..3 stands `SKIP_LEAD_IN` (3 m) before that encounter's lock; N>3 stands before the gate with end-zone limits (phase ADVANCE). Nothing else changes: no invulnerability, no auto-kills.
 - `skip_to(index)` is the testable core; `parse_stage_start(raw)` returns 0 for missing/invalid values. ADR 008 (written in T19) records the decision.
+
 
 ## Framing
 - `ARENA_HALF_WIDTH` is 5.5 (was 7): at 1280x720 the main camera shows ~96 px/m on the mid lane (z=0), so the hero at the arena edge must stay within +-6.25 m of the pinned camera. `tests/unit/test_arena_framing.gd` projects the edges by hand (the headless test viewport is square, so `unproject_position` would lie).

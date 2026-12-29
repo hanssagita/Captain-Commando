@@ -47,6 +47,22 @@ func test_no_lock_before_trigger() -> bool:
 	return true
 
 
+func test_start_has_a_left_wall() -> bool:
+	assert_eq(hero.x_min, StageManager.START_LEFT_LIMIT, "hero cannot walk off the left end")
+	assert_eq(camera.min_x, StageManager.START_LEFT_LIMIT, "camera stops at the left end")
+	return true
+
+
+func test_left_wall_survives_a_lock_and_unlock() -> bool:
+	hero.position.x = LOCK_X + 0.5
+	await wait_until(func() -> bool: return stage.alive == 2, 30)
+	_kill_all()
+	await physics_frames(2)
+	assert_eq(hero.x_min, StageManager.START_LEFT_LIMIT, "hero left wall restored after the fight")
+	assert_eq(camera.min_x, StageManager.START_LEFT_LIMIT, "camera left wall restored after the fight")
+	return true
+
+
 func test_trigger_locks_camera_and_hero() -> bool:
 	hero.position.x = LOCK_X + 0.5
 	await wait_until(func() -> bool: return stage.locked, 10)
