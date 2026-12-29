@@ -215,3 +215,54 @@ func test_last_clear_confines_hero_and_camera_to_the_end_zone() -> bool:
 func test_end_banner_says_still_in_development() -> bool:
 	assert_true(StageManager.END_BANNER.contains("STILL IN DEVELOPMENT"), "banner text")
 	return true
+
+
+func _wire_retry() -> Array[int]:
+	var reloads: Array[int] = []
+	stage.touch_controls = TouchControls.new()
+	stage.on_retry = func() -> void: reloads.append(1)
+	return reloads
+
+
+func test_hero_death_ends_the_run_and_stops_spawning() -> bool:
+	hero.position.x = LOCK_X + 0.5
+	await wait_until(func() -> bool: return stage.alive == 2, 30)
+	hero.take_hit(Hero.MAX_HEALTH, Vector3.LEFT, 0.0, 0.0)
+	await physics_frames(2)
+	var frozen: Array[int] = [stage.spawned, stage.alive]
+	await physics_frames(200)
+	assert_eq([stage.spawned, stage.alive], frozen, "no more spawns after the hero died")
+	assert_eq(stage.phase, StageManager.Phase.GAME_OVER, "GAME_OVER after the hero died")
+	assert_eq(stage.get_debug_state()["phase"], "GAME_OVER", "reported to the debug bridge")
+	return true
+
+
+func test_retry_waits_then_reloads_and_resets_time_scale() -> bool:
+	var reloads: Array[int] = _wire_retry()
+	hero.take_hit(Hero.MAX_HEALTH, Vector3.LEFT, 0.0, 0.0)
+	stage.touch_controls.attack_pressed = true
+	await physics_frames(int(StageManager.RETRY_DELAY * 60.0) - 10)
+	assert_eq(reloads.size(), 0, "a held HIT does not retry before the delay")
+	Engine.time_scale = 0.5
+	await wait_until(func() -> bool: return reloads.size() > 0, 300)
+	await physics_frames(5)
+	assert_eq(reloads.size(), 1, "retry fires exactly once while the reload is pending")
+	assert_eq(Engine.time_scale, 1.0, "time scale restored")
+	return true
+
+
+func test_no_retry_without_input() -> bool:
+	var reloads: Array[int] = _wire_retry()
+	hero.take_hit(Hero.MAX_HEALTH, Vector3.LEFT, 0.0, 0.0)
+	await physics_frames(int(StageManager.RETRY_DELAY * 60.0) + 30)
+	assert_eq(reloads.size(), 0, "waits for the player")
+	return true
+
+
+func test_jump_button_also_retries() -> bool:
+	var reloads: Array[int] = _wire_retry()
+	hero.take_hit(Hero.MAX_HEALTH, Vector3.LEFT, 0.0, 0.0)
+	stage.touch_controls.jump_pressed = true
+	await wait_until(func() -> bool: return reloads.size() > 0, 300)
+	assert_eq(reloads.size(), 1, "JUMP retries")
+	return true

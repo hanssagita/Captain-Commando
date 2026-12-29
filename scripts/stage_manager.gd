@@ -6,13 +6,14 @@ signal encounter_started(index: int)
 signal encounter_cleared(index: int)
 signal stage_ended
 
-enum Phase { WALK, FIGHT, ADVANCE, END }
+enum Phase { WALK, FIGHT, ADVANCE, END, GAME_OVER }
 
 const ARENA_HALF_WIDTH: float = 7.0
 const END_X: float = 54.0
 const HERO_END_PAD: float = 3.0
 const CAMERA_END_MARGIN: float = 2.0
 const GO_HIDE_DISTANCE: float = 4.0
+const RETRY_DELAY: float = 1.0
 const END_BANNER: String = "STAGE 1 · STILL IN DEVELOPMENT — more coming soon"
 const SPAWN_OFFSET_X: float = 13.0
 const SPAWN_Y: float = 1.0
@@ -35,6 +36,9 @@ const ENCOUNTERS: Array[Dictionary] = [
 
 @export var hero: Hero
 @export var camera: FollowCamera
+@export var touch_controls: TouchControls
+## Called to restart the run; replaceable so tests do not reload their own scene.
+var on_retry: Callable = _reload_scene
 ## Each entry: {"lock_x": float, "spawns": [{"scene": String, "side": +1 right / -1 left, "delay": seconds}]}.
 ## Spawns must be listed in ascending delay order (they are consumed in array order).
 var encounters: Array[Dictionary] = ENCOUNTERS.duplicate(true)
@@ -47,12 +51,15 @@ var phase: Phase = Phase.WALK
 
 var _elapsed: float = 0.0
 var _cleared_lock_x: float = 0.0
+var _game_over_time: float = 0.0
 var _enemy_counter: int = 0
 var _free_limits: Dictionary = {}
 
 
 func _ready() -> void:
 	add_to_group(&"debug_state")
+	if hero != null:
+		hero.died.connect(_on_hero_died)
 
 
 func get_debug_state() -> Dictionary:
@@ -65,6 +72,9 @@ func get_debug_state() -> Dictionary:
 func _physics_process(delta: float) -> void:
 	if hero == null or camera == null:
 		return
+	if phase == Phase.GAME_OVER:
+		_update_game_over(delta)
+		return
 	if not locked:
 		_update_free()
 		return
@@ -72,6 +82,29 @@ func _physics_process(delta: float) -> void:
 	_spawn_due()
 	if spawned == _spawns().size() and alive == 0:
 		_unlock()
+
+
+func _on_hero_died() -> void:
+	phase = Phase.GAME_OVER
+	_game_over_time = 0.0
+
+
+func _update_game_over(delta: float) -> void:
+	_game_over_time += delta
+	if _game_over_time >= RETRY_DELAY and _retry_pressed():
+		Engine.time_scale = 1.0
+		set_physics_process(false)  # the reload is deferred: fire once
+		on_retry.call()
+
+
+func _retry_pressed() -> bool:
+	var keys: bool = Input.is_physical_key_pressed(KEY_J) or Input.is_physical_key_pressed(KEY_X) \
+		or Input.is_physical_key_pressed(KEY_SPACE)
+	return keys or (touch_controls != null and (touch_controls.attack_pressed or touch_controls.jump_pressed))
+
+
+func _reload_scene() -> void:
+	get_tree().reload_current_scene()
 
 
 func _update_free() -> void:
