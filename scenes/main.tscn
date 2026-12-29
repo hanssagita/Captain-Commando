@@ -74,8 +74,9 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("4_touch")
 
-[node name="Dressing" type="Node3D" parent="."]
+[node name="Dressing" type="Node3D" parent="." node_paths=PackedStringArray("stage")]
 script = ExtResource("7_dressing")
+stage = NodePath("../Stage")
 
 [node name="Stage" type="Node" parent="." node_paths=PackedStringArray("hero", "camera", "touch_controls")]
 script = ExtResource("5_stage")

@@ -50,4 +50,4 @@
 - A spawn that fails to load/cast logs `push_error` and is skipped (counts as spawned), so a broken layout still unlocks.
 - Set `position` BEFORE `add_child` (overlapping bodies make one ride the other as a platform).
 - Spawn lanes cycle `LANE_Z` so same-time spawns on one side do not stack.
-- Not done yet: street dressing (T15-T16); stage playtest plans (T17); a web screenshot of the GO prompt and END banner.
+- Not done yet: stage playtest plans (T17); a web screenshot of the GO prompt and END banner.

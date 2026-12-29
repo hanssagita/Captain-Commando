@@ -1,5 +1,5 @@
 # Feature: Stage dressing (Lantern Street greybox)
-<!-- Last updated: 2026-12-29 (T15b: shopfronts, left wall) -->
+<!-- Last updated: 2026-12-29 (T16: lanterns, torii gate + sign) -->
 
 ## Where it lives
 - Script: `scripts/stage_dressing.gd` (`class_name StageDressing`, Node3D; node `Dressing` in `main.tscn`). It builds everything in `_ready` (no editor-authored meshes), so the layout is constants at the top of the file.
@@ -12,8 +12,14 @@
 - The slab is 1 cm, not 0: coplanar with the ground top would z-fight, and the hero model sole is at y = 0, so feet sink ~1 cm (invisible).
 - Palette: background is deliberately desaturated/dark so the saturated hero and enemies read first. Shop names/signage are NOT used (originality, no brands).
 
+## Lanterns and gate (T16)
+- `Lanterns` (emissive unshaded spheres) and `LanternPoles`: one `MultiMeshInstance3D` each, 15 slots every 6 m from x = -18 at z = -3.8 (behind the lane edge), skipping those within `GATE_HALF_SPAN + 1` of the gate. No lights: the glow is the unshaded colour only.
+- `Gate` at `StageManager.END_X`, z = -3.9 (clear of the lane edge and the noren): `PillarL/R` (x +-3.5), `Kasagi`, `Nuki`, vermilion. Child `Sign` (`Label3D` `SIGN_TEXT`, 36 px font ~5.6 m wide to fit between the pillars; not yet seen in a capture, check in T17) is hidden until the optional `stage` export (NodePath to `Stage` in `main.tscn`) emits `stage_ended`.
+- The hero can walk under the gate (no collider); `x_max` (57) is what stops them.
+
 ## Rules / gotchas
 - No `Light3D` and no `CollisionObject3D` under `Dressing` (tested): Compatibility renderer on web, and scenery must never touch gameplay physics.
 - One `StandardMaterial3D` per colour via `_material()`; the test caps unique materials at 12.
 - The ground collision box (140 m) is separate and stays in `main.tscn`.
-- Later (T16): paper lanterns (unshaded emissive, MultiMesh) and the torii gate with the "STILL IN DEVELOPMENT" sign at `StageManager.END_X`.
+- Headless gotcha: the dummy renderer does not store `MultiMesh` instance transforms (`get_instance_transform` returns identity). Tests read `lantern_positions` instead; `instance_count` does work.
+- A shared `_material(color)` is mutated for the lantern glow (`SHADING_MODE_UNSHADED`); its colour is used by nothing else.

@@ -77,4 +77,46 @@ func test_main_scene_uses_the_dressing_and_a_dusk_sky() -> bool:
 	var scene_dressing: Node = main.get_node("Dressing")
 	assert_eq(scene_dressing.find_children("*", "Light3D", true, false).size(), 0, "the scene's dressing has no lights")
 	assert_eq(scene_dressing.find_children("*", "CollisionObject3D", true, false).size(), 0, "the scene's dressing has no physics")
+	var scene_sign: Label3D = scene_dressing.get_node("Gate/Sign") as Label3D
+	assert_not_null((scene_dressing as StageDressing).stage, "Dressing is wired to the Stage")
+	assert_false(scene_sign.visible, "scene sign hidden at the start")
+	(main.get_node("Stage") as StageManager).stage_ended.emit()
+	assert_true(scene_sign.visible, "scene sign shown when the real Stage ends")
+	return true
+
+
+func test_lanterns_light_the_street_without_lights() -> bool:
+	var lanterns: MultiMeshInstance3D = dressing.get_node_or_null("Lanterns") as MultiMeshInstance3D
+	assert_not_null(lanterns, "Lanterns multimesh")
+	var count: int = lanterns.multimesh.instance_count
+	assert_true(count >= StageDressing.MIN_LANTERNS, "at least %d lanterns, got %d" % [StageDressing.MIN_LANTERNS, count])
+	assert_eq(lanterns.get_children().size(), 0, "one draw call, no per-lantern nodes")
+	assert_eq(dressing.lantern_positions.size(), count, "one position per instance")
+	for position: Vector3 in dressing.lantern_positions:
+		assert_lt(position.z, -Hero.LANE_HALF_DEPTH, "lantern at x=%s is behind the lane" % position.x)
+		assert_gt(absf(position.x - StageManager.END_X), StageDressing.GATE_HALF_SPAN, "lantern at x=%s is clear of the gate" % position.x)
+	return true
+
+
+func test_torii_gate_stands_at_the_stage_end_behind_the_lane() -> bool:
+	var gate: Node3D = dressing.get_node_or_null("Gate") as Node3D
+	assert_not_null(gate, "Gate")
+	assert_eq(gate.position.x, StageManager.END_X, "gate centred on the end x")
+	assert_lt(gate.position.z, -Hero.LANE_HALF_DEPTH, "gate is behind the lane edge")
+	for part: String in ["PillarL", "PillarR", "Kasagi", "Nuki"]:
+		assert_not_null(gate.get_node_or_null(part), "gate has %s" % part)
+	return true
+
+
+func test_gate_sign_stays_hidden_until_the_stage_ends() -> bool:
+	var stage: StageManager = StageManager.new()
+	var scenery: StageDressing = StageDressing.new()
+	scenery.stage = stage
+	add_child(scenery)
+	var sign_label: Label3D = scenery.get_node("Gate/Sign") as Label3D
+	assert_eq(sign_label.text, StageDressing.SIGN_TEXT, "sign text")
+	assert_false(sign_label.visible, "hidden while the stage is running")
+	stage.stage_ended.emit()
+	assert_true(sign_label.visible, "shown once the stage has ended")
+	stage.free()
 	return true
