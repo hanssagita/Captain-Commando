@@ -3,7 +3,7 @@ extends Node
 ##
 ## Any node in the group `debug_state` that has `get_debug_state() -> Dictionary` is
 ## reported under its node name. In debug web builds the snapshot is published to the page:
-##   window.__cc_state            nested object  {frame, fps, time_scale, ready, Hero: {...}}
+##   window.__oni_state           nested object  {frame, fps, time_scale, ready, Hero: {...}}
 ##   window.render_game_to_text() flat JSON     {"Hero.x": 1.2, "Enemy_1.health": 60, ...}
 ## (the second form is what the web-game-playtest skill's expectState reads).
 ## Release builds and non-web platforms skip publishing entirely, so this costs nothing there.
@@ -20,8 +20,14 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_publish = OS.has_feature("web") and OS.is_debug_build()
 	if _publish:
-		JavaScriptBridge.eval("""
-			window.__cc_state = {ready: false};
+		JavaScriptBridge.eval(init_script(), true)
+
+
+## JS run once at boot: the state global (plus its legacy alias) and the flat reader.
+static func init_script() -> String:
+	return """
+			window.__oni_state = {ready: false};
+			window.__cc_state = window.__oni_state;
 			window.render_game_to_text = function () {
 				const flat = {};
 				const walk = (prefix, value) => {
@@ -29,16 +35,21 @@ func _ready() -> void:
 						for (const [k, v] of Object.entries(value)) walk(prefix ? prefix + '.' + k : k, v);
 					} else { flat[prefix] = value; }
 				};
-				walk('', window.__cc_state);
+				walk('', window.__oni_state);
 				return JSON.stringify(flat);
 			};
-		""", true)
+		"""
+
+
+## JS that publishes one snapshot (`json` is the snapshot as JSON text).
+static func publish_script(json: String) -> String:
+	return "window.__oni_state = %s; window.__cc_state = window.__oni_state;" % json
 
 
 func _process(_delta: float) -> void:
 	_frame += 1
 	if _publish and _frame % PUBLISH_EVERY_FRAMES == 0:
-		JavaScriptBridge.eval("window.__cc_state = %s;" % JSON.stringify(snapshot()), true)
+		JavaScriptBridge.eval(publish_script(JSON.stringify(snapshot())), true)
 
 
 ## Current state of every provider, plus engine counters. Also used by headless tests.
