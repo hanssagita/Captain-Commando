@@ -1,3 +1,4 @@
+class_name FollowCamera
 extends Camera3D
 ## Side-view brawler camera: follows the target on X (and optionally Z).
 
@@ -6,6 +7,9 @@ extends Camera3D
 @export var follow_speed: float = 6.0
 @export var follow_depth: bool = false
 @export var focus_height: float = 1.2
+## Screen-lock limits for the focus X; min_x == max_x pins the camera.
+@export var min_x: float = -INF
+@export var max_x: float = INF
 
 
 func _ready() -> void:
@@ -26,4 +30,5 @@ func _process(delta: float) -> void:
 
 func _focus_point() -> Vector3:
 	var depth: float = target.global_position.z if follow_depth else 0.0
-	return Vector3(target.global_position.x, focus_height, depth)
+	var x: float = clampf(target.global_position.x, min_x, max_x)
+	return Vector3(x, focus_height, depth)

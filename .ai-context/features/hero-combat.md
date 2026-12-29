@@ -25,6 +25,7 @@
 - Hit-stop changes the global `Engine.time_scale`; anything new that animates during hit-stop must decide whether to ignore time scale. The test runner resets it after every test.
 - Hero and Oni bodies collide (layer 1); walking into the Oni stops at ~0.9 m centre distance, inside combo reach.
 - Visual facing: `Visual.rotation.y` lerps to 0 / PI. The model sits under `Visual/Model` with a 90° basis. Browser screenshots (2026-12-29) show Asahi and the Oni closer to front-facing than profile; check model orientation before M2b animation work.
+- `x_min` / `x_max` (default ±INF) clamp hero X after `move_and_slide()` (stage screen locks). Do not set them from anywhere but the stage manager.
 - Debug state (`get_debug_state`): x, y, z, vy, on_floor, facing, state, combo_index. Keep it read-only.
 
 ## Tests

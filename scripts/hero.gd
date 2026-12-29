@@ -24,6 +24,9 @@ const ATTACKS: Array = [
 ]
 
 @export var touch_controls: TouchControls
+## Screen-lock limits on X (set by the stage manager).
+@export var x_min: float = -INF
+@export var x_max: float = INF
 
 var facing: float = 1.0
 var state: State = State.FREE
@@ -62,6 +65,7 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	position.z = clampf(position.z, -LANE_HALF_DEPTH, LANE_HALF_DEPTH)
+	position.x = clampf(position.x, x_min, x_max)
 	_update_visual(delta)
 
 
