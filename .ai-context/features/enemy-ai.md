@@ -15,6 +15,8 @@
 - Swing: in `APPROACH`, if the hero is alive, within `stats.attack_range` on X and `ATTACK_Z_TOLERANCE` (0.6) on Z, and the cooldown is over -> `WINDUP` -> `ACTIVE` (hitbox `monitoring` on, forward `lunge_speed`, one hit per swing via `_swing_landed`) -> `RECOVER` -> `APPROACH` (cooldown = `stats.cooldown`). The hitbox is an Area3D with mask 8 (hero hurtbox); it calls `victim.take_hit(damage, Vector3(facing,0,0), knockback, 0)`. `take_hit` calls `_end_swing()`, so any hit cancels the swing. Each enemy builds its own BoxShape3D from `stats.reach` in `_ready` (sub-resources in a shared scene are shared between instances).
 - **Attack slots:** an enemy joins group `attacking` in `_begin_swing()` and leaves in `_end_swing()` (also called by every `take_hit`, so a cancelled or killed attacker frees its slot). Swing only starts if `< MAX_ATTACKERS` (2) are in the group; otherwise it holds at `HOLD_DISTANCE_X` (3 m). Same-tick checks are sequential, so the cap is exact.
 - **Telegraph:** `WINDUP` leans the `Visual` back (`LEAN_BACK`) and tints it yellow (`TELEGRAPH_COLOR`); `ACTIVE` leans forward. Hit flash is red. Both use the shared `material_overlay`.
+- **Knockdown:** a non-lethal hit with `launch > 0` (the hero's 3rd combo hit) -> `DOWN`: invulnerable while airborne and lying (`DOWN_TIME` 0.7 s counted only once landed), tips over, then `APPROACH` with `WAKE_INVULN_TIME` 0.4 s of invulnerability. This is the anti-juggle rule. A lethal launcher goes straight to `DEAD`.
+- **Soft-lock guard:** below `FALL_KILL_Y` (-8) an enemy is `_die()`d (defeated emitted once). Needed because DOWN enemies are invulnerable and enemies have no X bound; the stage waits for every `defeated`.
 - A dead hero is left alone.
 
 ## Conventions / gotchas

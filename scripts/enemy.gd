@@ -6,7 +6,7 @@ extends CharacterBody3D
 signal damaged(enemy: Enemy)
 signal defeated(enemy: Enemy)
 
-enum State { APPROACH, WINDUP, ACTIVE, RECOVER, HURT, DEAD }
+enum State { APPROACH, WINDUP, ACTIVE, RECOVER, HURT, DOWN, DEAD }
 
 const FRICTION: float = 12.0
 const FLASH_TIME: float = 0.12
@@ -15,6 +15,9 @@ const SQUASH_RECOVERY: float = 12.0
 const HIT_COLOR: Color = Color(1.0, 0.25, 0.2, 0.0)
 const HIT_SQUASH: Vector3 = Vector3(1.1, 0.9, 1.1)
 const KO_TIME: float = 0.9
+const DOWN_TIME: float = 0.7
+const FALL_KILL_Y: float = -8.0
+const WAKE_INVULN_TIME: float = 0.4
 const KO_PITCH: float = PI * 0.5
 const KO_FALL_RATE: float = 8.0
 const HITBOX_HEIGHT: float = 1.4
@@ -46,6 +49,8 @@ var _overlay: StandardMaterial3D
 var _phase_time: float = 0.0
 var _cooldown: float = 0.0
 var _swing_landed: bool = false
+var _down_timer: float = 0.0
+var _wake_invuln: float = 0.0
 
 @onready var _visual: Node3D = $Visual
 @onready var _hitbox: Area3D = $Hitbox
@@ -69,6 +74,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_wake_invuln = maxf(0.0, _wake_invuln - delta)
+	if position.y < FALL_KILL_Y and state != State.DEAD:
+		_die()
+		return
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	match state:
@@ -81,6 +90,8 @@ func _physics_process(delta: float) -> void:
 			_stun_timer -= delta
 			if _stun_timer <= 0.0:
 				state = State.APPROACH
+		State.DOWN:
+			_update_down(delta)
 		State.DEAD:
 			_slide_to_rest(delta)
 	move_and_slide()
@@ -106,6 +117,8 @@ func _process(delta: float) -> void:
 
 func _lean_target() -> float:
 	match state:
+		State.DOWN:
+			return -KO_PITCH
 		State.WINDUP:
 			return LEAN_BACK
 		State.ACTIVE:
@@ -115,7 +128,7 @@ func _lean_target() -> float:
 
 ## Same contract as Hero.take_hit and TrainingDummy.take_hit.
 func take_hit(damage: int, direction: Vector3, knockback: float, launch: float) -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or state == State.DOWN or _wake_invuln > 0.0:
 		return
 	health = maxi(0, health - damage)
 	velocity.x = direction.x * knockback
@@ -126,13 +139,35 @@ func take_hit(damage: int, direction: Vector3, knockback: float, launch: float) 
 	_visual.scale = HIT_SQUASH
 	damaged.emit(self)
 	if health == 0:
-		state = State.DEAD
-		remove_from_group(&"enemies")
-		_ko_timer = KO_TIME
-		defeated.emit(self)
+		_die()
+		return
+	if launch > 0.0:
+		state = State.DOWN
+		_down_timer = DOWN_TIME
 		return
 	state = State.HURT
 	_stun_timer = stats.stun_time
+
+
+## Knocked down: invulnerable while airborne and lying, then a short wake-up window (no juggling).
+func _update_down(delta: float) -> void:
+	_slide_to_rest(delta)
+	if velocity.y > 0.0 or not is_on_floor():
+		return
+	_down_timer -= delta
+	if _down_timer <= 0.0:
+		state = State.APPROACH
+		_wake_invuln = WAKE_INVULN_TIME
+
+
+## Fell out of the world or ran out of health: counts as defeated exactly once.
+func _die() -> void:
+	health = 0
+	_end_swing()
+	state = State.DEAD
+	remove_from_group(&"enemies")
+	_ko_timer = KO_TIME
+	defeated.emit(self)
 
 
 func _slide_to_rest(delta: float) -> void:

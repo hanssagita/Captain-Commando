@@ -200,3 +200,52 @@ func test_slot_is_released_on_lethal_hit_and_after_a_full_swing() -> bool:
 	assert_false(other.is_in_group(&"attacking"), "slot freed after a full swing")
 	return true
 
+
+func test_launcher_knocks_down_then_enemy_wakes_and_fights() -> bool:
+	enemy.position = Vector3(6.0, 1.0, 0.0)
+	enemy.take_hit(5, Vector3.RIGHT, 1.0, 5.0)
+	assert_eq(enemy.state, Enemy.State.DOWN, "launcher -> DOWN")
+	enemy.take_hit(5, Vector3.RIGHT, 1.0, 0.0)
+	assert_eq(enemy.health, enemy.stats.max_health - 5, "no juggle: hits ignored while down")
+	await wait_until(func() -> bool: return enemy.state == Enemy.State.APPROACH, 180)
+	assert_eq(enemy.state, Enemy.State.APPROACH, "gets back up")
+	enemy.take_hit(5, Vector3.RIGHT, 0.0, 0.0)
+	assert_eq(enemy.health, enemy.stats.max_health - 5, "wake-up invulnerability")
+	await physics_frames(int(Enemy.WAKE_INVULN_TIME * FPS) + 6)
+	enemy.take_hit(5, Vector3.RIGHT, 0.0, 0.0)
+	assert_eq(enemy.health, enemy.stats.max_health - 10, "vulnerable again after the wake-up window")
+	return true
+
+
+func test_lethal_launcher_kills_instead_of_knocking_down() -> bool:
+	enemy.take_hit(enemy.stats.max_health, Vector3.RIGHT, 1.0, 5.0)
+	assert_eq(enemy.state, Enemy.State.DEAD, "dead, not DOWN")
+	return true
+
+
+func test_down_timer_counts_only_after_landing() -> bool:
+	enemy.position = Vector3(6.0, 1.0, 0.0)
+	enemy.take_hit(5, Vector3.RIGHT, 0.0, 5.0)
+	await physics_frames(int(Enemy.DOWN_TIME * FPS) + 5)
+	assert_eq(enemy.state, Enemy.State.DOWN, "still down: airtime does not count toward DOWN_TIME")
+	return true
+
+
+func test_launcher_cancels_swing_and_frees_slot() -> bool:
+	await _start_swing_next_to_hero()
+	enemy.take_hit(1, Vector3.RIGHT, 0.0, 5.0)
+	assert_false(enemy.is_in_group(&"attacking"), "slot freed")
+	assert_false(enemy.get_node("Hitbox").monitoring, "hitbox off")
+	return true
+
+
+func test_falling_out_of_the_world_counts_as_defeated() -> bool:
+	var defeats: Array[int] = []
+	enemy.defeated.connect(func(_e: Enemy) -> void: defeats.append(1))
+	enemy.take_hit(1, Vector3.RIGHT, 0.0, 5.0)
+	enemy.position.y = Enemy.FALL_KILL_Y - 1.0
+	await physics_frames(3)
+	assert_eq(defeats.size(), 1, "defeated once so the stage cannot soft-lock")
+	assert_eq(enemy.state, Enemy.State.DEAD, "dead")
+	return true
+
