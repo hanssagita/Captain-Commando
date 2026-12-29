@@ -4,10 +4,16 @@ extends Node
 
 signal encounter_started(index: int)
 signal encounter_cleared(index: int)
+signal stage_ended
 
-enum Phase { WALK, FIGHT }
+enum Phase { WALK, FIGHT, ADVANCE, END }
 
 const ARENA_HALF_WIDTH: float = 7.0
+const END_X: float = 54.0
+const HERO_END_PAD: float = 3.0
+const CAMERA_END_MARGIN: float = 2.0
+const GO_HIDE_DISTANCE: float = 4.0
+const END_BANNER: String = "STAGE 1 · STILL IN DEVELOPMENT — more coming soon"
 const SPAWN_OFFSET_X: float = 13.0
 const SPAWN_Y: float = 1.0
 const LANE_Z: Array[float] = [0.0, 1.0, -1.0]
@@ -40,6 +46,7 @@ var spawned: int = 0
 var phase: Phase = Phase.WALK
 
 var _elapsed: float = 0.0
+var _cleared_lock_x: float = 0.0
 var _enemy_counter: int = 0
 var _free_limits: Dictionary = {}
 
@@ -56,16 +63,27 @@ func get_debug_state() -> Dictionary:
 
 
 func _physics_process(delta: float) -> void:
-	if hero == null or camera == null or encounter >= encounters.size():
+	if hero == null or camera == null:
 		return
 	if not locked:
-		if hero.position.x >= float(encounters[encounter]["lock_x"]):
-			_lock()
+		_update_free()
 		return
 	_elapsed += delta
 	_spawn_due()
 	if spawned == _spawns().size() and alive == 0:
 		_unlock()
+
+
+func _update_free() -> void:
+	var x: float = hero.position.x
+	if encounter < encounters.size():
+		if x >= float(encounters[encounter]["lock_x"]):
+			_lock()
+		elif phase == Phase.ADVANCE and x >= _cleared_lock_x + GO_HIDE_DISTANCE:
+			phase = Phase.WALK
+	elif phase == Phase.ADVANCE and x >= END_X:
+		phase = Phase.END
+		stage_ended.emit()
 
 
 func _spawns() -> Array:
@@ -89,12 +107,16 @@ func _lock() -> void:
 func _unlock() -> void:
 	var cleared: int = encounter
 	locked = false
-	phase = Phase.WALK
+	phase = Phase.ADVANCE
+	_cleared_lock_x = float(encounters[encounter]["lock_x"])
 	camera.min_x = _free_limits["cam_min"]
 	camera.max_x = _free_limits["cam_max"]
 	hero.x_min = _free_limits["hero_min"]
 	hero.x_max = _free_limits["hero_max"]
 	encounter += 1
+	if encounter >= encounters.size():
+		hero.x_max = END_X + HERO_END_PAD
+		camera.max_x = END_X - CAMERA_END_MARGIN
 	encounter_cleared.emit(cleared)
 
 

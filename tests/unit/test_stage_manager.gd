@@ -5,6 +5,7 @@ const HERO_SCENE: String = "res://scenes/hero_asahi.tscn"
 const ENEMY_SCENE: String = "res://scenes/enemy_oni.tscn"
 const LAND_FRAMES: int = 90
 const LOCK_X: float = 10.0
+const FAR_LOCK_X: float = 100.0
 const MIN_SPAWN_DISTANCE: float = 11.0
 
 var hero: Hero
@@ -31,7 +32,8 @@ func before_each() -> void:
 	stage.hero = hero
 	stage.camera = camera
 	stage.encounters = [{"lock_x": LOCK_X, "spawns": [
-		{"scene": ENEMY_SCENE, "side": 1}, {"scene": ENEMY_SCENE, "side": -1}]}]
+		{"scene": ENEMY_SCENE, "side": 1}, {"scene": ENEMY_SCENE, "side": -1}]},
+		{"lock_x": FAR_LOCK_X, "spawns": []}]
 	add_child(stage)
 	await wait_until(func() -> bool: return hero.is_on_floor(), LAND_FRAMES)
 
@@ -169,5 +171,47 @@ func test_debug_state_reports_the_stage() -> bool:
 	_kill_all()
 	await physics_frames(2)
 	assert_eq(stage.get_debug_state()["encounter"], 1, "advanced after the clear")
-	assert_eq(stage.get_debug_state()["phase"], "WALK", "WALK after the clear")
+	assert_eq(stage.get_debug_state()["phase"], "ADVANCE", "ADVANCE after the clear")
+	return true
+
+
+func _clear_first_encounter() -> void:
+	hero.position.x = LOCK_X + 0.5
+	await wait_until(func() -> bool: return stage.alive == 2, 30)
+	_kill_all()
+	await physics_frames(2)
+
+
+func test_go_prompt_phase_ends_after_walking_past_the_arena() -> bool:
+	await _clear_first_encounter()
+	assert_eq(stage.phase, StageManager.Phase.ADVANCE, "ADVANCE after a clear")
+	hero.position.x = LOCK_X + StageManager.GO_HIDE_DISTANCE + 0.5
+	await physics_frames(2)
+	assert_eq(stage.phase, StageManager.Phase.WALK, "WALK once the hero moved on")
+	return true
+
+
+func test_last_clear_confines_hero_and_camera_to_the_end_zone() -> bool:
+	stage.encounters = [{"lock_x": LOCK_X, "spawns": [{"scene": ENEMY_SCENE, "side": 1}]}]
+	hero.position.x = LOCK_X + 0.5
+	await wait_until(func() -> bool: return stage.alive == 1, 30)
+	_kill_all()
+	await physics_frames(2)
+	assert_eq(hero.x_max, StageManager.END_X + StageManager.HERO_END_PAD, "hero wall behind the gate")
+	assert_eq(camera.max_x, StageManager.END_X - StageManager.CAMERA_END_MARGIN, "camera stops before the wall")
+	var ended: Array[bool] = []
+	stage.stage_ended.connect(func() -> void: ended.append(true))
+	hero.position.x = StageManager.END_X - 1.0
+	await physics_frames(2)
+	assert_eq(stage.phase, StageManager.Phase.ADVANCE, "GO prompt stays until the gate")
+	hero.position.x = 80.0
+	await physics_frames(3)
+	assert_eq(stage.phase, StageManager.Phase.END, "END reached")
+	assert_eq(ended.size(), 1, "stage_ended emitted once")
+	assert_true(hero.position.x <= StageManager.END_X + StageManager.HERO_END_PAD + 0.01, "hero cannot go further right")
+	return true
+
+
+func test_end_banner_says_still_in_development() -> bool:
+	assert_true(StageManager.END_BANNER.contains("STILL IN DEVELOPMENT"), "banner text")
 	return true
