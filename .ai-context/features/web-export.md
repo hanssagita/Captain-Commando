@@ -3,7 +3,7 @@
 
 ## Where it lives
 - `export_presets.cfg` preset "Web" (single-threaded, ETC2/ASTC, canvas resize adaptive, focus on start)
-- `exclude_filter="tests/*, assets/specs/*"` keeps the test code out of the shipped .pck
+- `exclude_filter="tests/*, assets/specs/*, build/*"` keeps test code AND `build/` out of the shipped .pck
 - Outputs: `build/web/` (release), `build/web-debug/` (debug, used by playtests)
 
 ## Key flows
@@ -12,6 +12,7 @@
 
 ## Conventions / gotchas
 - `build/` must exist before export; the gate creates it.
+- `build/*` MUST stay in `exclude_filter`: `build/` has no `.gdignore`, so Godot imports every evidence PNG (contact sheets, playtest captures) as a texture and `all_resources` ships them. Each gate run added MBs; the pck was observed at 27.3 MB (> 25 MB budget) on 2026-12-29 before the fix (that run was not retained as evidence). With the filter it is 0.9 MB.
 - Release builds do not publish DebugBridge state, so playtests must target `build/web-debug`.
 - Headless Edge renders through SwiftShader: boot ~3.3 s, ~5 fps. Correct, but useless for performance; use `--headed` or a phone.
 - Baseline 2026-12-29: wasm ~32 MB (engine), pck small. Brotli/gzip on the host cuts the wasm to about a quarter.
