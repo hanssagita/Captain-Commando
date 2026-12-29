@@ -78,6 +78,7 @@ func get_debug_state() -> Dictionary:
 	return {
 		"hero_bar": hero_bar.value, "enemy_bar": enemy_bar.value, "enemy_visible": enemy_panel.visible,
 		"go_visible": prompt.visible and prompt.text == GO_TEXT, "banner": prompt.text if shows_banner else "",
+		"prompt_visible": prompt.visible, "prompt_text": prompt.text,
 	}
 
 

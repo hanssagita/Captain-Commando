@@ -29,6 +29,10 @@
 - Only in web + debug builds (`OS.has_feature("web") and OS.is_debug_build()`), read via `JavaScriptBridge`. N is 1-based: N=1..3 stands `SKIP_LEAD_IN` (3 m) before that encounter's lock; N>3 stands before the gate with end-zone limits (phase ADVANCE). Nothing else changes: no invulnerability, no auto-kills.
 - `skip_to(index)` is the testable core; `parse_stage_start(raw)` returns 0 for missing/invalid values. ADR 008 (written in T19) records the decision.
 
+## Framing
+- `ARENA_HALF_WIDTH` is 5.5 (was 7): at 1280x720 the main camera shows ~96 px/m on the mid lane (z=0), so the hero at the arena edge must stay within +-6.25 m of the pinned camera. `tests/unit/test_arena_framing.gd` projects the edges by hand (the headless test viewport is square, so `unproject_position` would lie).
+- KNOWN LIMIT: the front lane (z=+3.5) is only ~4 m from the camera, where the visible half-width is about 3.9 m at 16:9 (less than the +-6 m arena edge), so a hero or enemy on the front lane can still leave the screen during a lock. Needs a camera/lane decision (pull the camera back during locks, or shrink the lane); flagged for the human playtest.
+
 ## Gotchas
 - Spawns are consumed in array order: list them by ascending `delay`.
 - A spawn that fails to load/cast logs `push_error` and is skipped (counts as spawned), so a broken layout still unlocks.

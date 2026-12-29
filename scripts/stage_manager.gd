@@ -9,7 +9,7 @@ signal enemy_spawned(enemy: Enemy)
 
 enum Phase { WALK, FIGHT, ADVANCE, END, GAME_OVER }
 
-const ARENA_HALF_WIDTH: float = 7.0
+const ARENA_HALF_WIDTH: float = 5.5  # on screen at 1280x720, mid lane only (~96 px/m); test_arena_framing
 const END_X: float = 54.0
 const HERO_END_PAD: float = 3.0
 const CAMERA_END_MARGIN: float = 2.0

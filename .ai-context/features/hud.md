@@ -9,7 +9,7 @@
 - Hero bar (top-left) follows `hero.health_changed`; initial value from `hero.health`.
 - Enemy bar (top-right) shows the LAST enemy that took damage: `Hud.track(enemy)` (idempotent) connects `Enemy.damaged`; with the `stage` export set the Hud tracks every `StageManager.enemy_spawned`. Hides after `ENEMY_BAR_HIDE_TIME` (2 s of game time: hit-stop stretches it).
 
-- Centre prompt (one Label under the top bars) is driven by `stage.phase` every frame: ADVANCE = blinking "GO >>" (ASCII on purpose: the web build has no system-font fallback, so U+2192 could render as tofu; check a web screenshot in T14) (alpha only, `visible` stays true), END = `StageManager.END_BANNER`, GAME_OVER = retry text, WALK/FIGHT = hidden. Debug state adds `go_visible` and `banner` (text only at END), both read from the widget, not the phase.
+- Centre prompt (one Label under the top bars) is driven by `stage.phase` every frame: ADVANCE = blinking "GO >>" (ASCII on purpose: the web build has no system-font fallback, so U+2192 could render as tofu; check a web screenshot in T14) (alpha only, `visible` stays true), END = `StageManager.END_BANNER`, GAME_OVER = retry text, WALK/FIGHT = hidden. Debug state adds `go_visible`, `banner` (text only at END), `prompt_visible` and `prompt_text` (what the label really shows, so the retry prompt is provable), all read from the widget, not the phase.
 
 ## Gotchas
 - `ProgressBar.step` defaults to 0.01 and silently rounds the value: the HUD sets `BAR_STEP` 0.0001 so a 40/60 bar reads 0.6667.

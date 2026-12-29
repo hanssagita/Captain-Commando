@@ -118,6 +118,8 @@ func test_prompt_follows_the_stage_phase() -> bool:
 	await physics_frames(2)
 	assert_true(staged_hud.prompt.text.contains("retry"), "retry prompt when defeated")
 	assert_false(staged_hud.get_debug_state()["go_visible"], "no GO when defeated")
+	assert_eq(staged_hud.get_debug_state()["prompt_text"], Hud.RETRY_TEXT, "defeat prompt reported")
+	assert_true(staged_hud.get_debug_state()["prompt_visible"], "prompt_visible reported")
 	return true
 
 
