@@ -21,3 +21,6 @@
 
 ## Related decisions
 - [[001-compatibility-renderer]], [[002-single-threaded-web-export]], [[006-debug-bridge-state-protocol]], [[011-ci-cd-and-github-pages]]
+
+## Project name
+Project name `config/name` is "Oni Rush": it is the browser tab and exported page `<title>` (guarded by `test_main_scene::test_project_is_named_oni_rush`). It also names the `user://` folder under Godot app data; the game stores nothing there.

@@ -30,6 +30,11 @@ func test_stage_and_hud_are_wired_and_static_target_is_gone() -> bool:
 	return true
 
 
+func test_project_is_named_oni_rush() -> bool:
+	assert_eq(ProjectSettings.get_setting("application/config/name"), "Oni Rush", "project name (window and exported page title)")
+	return true
+
+
 func test_ground_reaches_past_the_end_wall() -> bool:
 	var shape: BoxShape3D = (main.get_node("Ground/GroundShape") as CollisionShape3D).shape as BoxShape3D
 	var needed: float = StageManager.END_X + StageManager.HERO_END_PAD + GROUND_END_MARGIN
