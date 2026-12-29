@@ -58,15 +58,30 @@ func test_hit_cancels_attack_and_combo() -> bool:
 
 func test_death_emits_once_and_blocks_input() -> bool:
 	var deaths: Array[int] = []
+	var changes: Array[int] = []
 	hero.died.connect(func() -> void: deaths.append(1))
+	hero.health_changed.connect(func(current: int, _max: int) -> void: changes.append(current))
 	hero.take_hit(Hero.MAX_HEALTH + 50, Vector3.LEFT, 0.0, 0.0)
 	assert_eq(hero.health, 0, "health clamps at 0")
 	assert_eq(hero.state, Hero.State.DEAD, "state DEAD")
 	await physics_frames(int(Hero.IFRAME_TIME / FRAME) + 6)
 	hero.take_hit(10, Vector3.LEFT, 0.0, 0.0)
 	assert_eq(deaths.size(), 1, "died emitted once")
+	assert_eq(changes, [0], "no health_changed after death")
 	var x_before: float = hero.position.x
 	touch.move_vector = Vector2(1, 0)
 	await physics_frames(30)
 	assert_near(hero.position.x, x_before, 0.05, "dead hero ignores input")
+	return true
+
+
+func test_hurtbox_layer_and_debug_state() -> bool:
+	var hurtbox: Area3D = hero.get_node("Hurtbox") as Area3D
+	assert_eq(hurtbox.collision_layer, 8, "hero hurtbox on layer 8")
+	assert_eq(hurtbox.collision_mask, 0, "hurtbox sees nothing")
+	var state: Dictionary = hero.get_debug_state()
+	assert_eq(state["health"], Hero.MAX_HEALTH, "debug health")
+	assert_true(hero.is_in_group(&"hero"), "hero in group 'hero'")
+	hero.take_hit(7, Vector3.LEFT, 0.0, 0.0)
+	assert_eq(hero.get_debug_state()["health"], Hero.MAX_HEALTH - 7, "debug health tracks damage")
 	return true

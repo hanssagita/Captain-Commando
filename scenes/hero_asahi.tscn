@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/hero.gd" id="1_hero"]
 [ext_resource type="PackedScene" path="res://assets/characters/hero_asahi.glb" id="2_model"]
@@ -16,6 +16,9 @@ size = Vector3(0.35, 0.35, 0.35)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hitbox"]
 size = Vector3(1.2, 1.4, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hurtbox"]
+size = Vector3(0.9, 1.9, 1.0)
 
 [node name="Hero" type="CharacterBody3D"]
 script = ExtResource("1_hero")
@@ -40,3 +43,11 @@ monitorable = false
 
 [node name="HitboxShape" type="CollisionShape3D" parent="Hitbox"]
 shape = SubResource("BoxShape3D_hitbox")
+
+[node name="Hurtbox" type="Area3D" parent="."]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="HurtboxShape" type="CollisionShape3D" parent="Hurtbox"]
+shape = SubResource("BoxShape3D_hurtbox")

@@ -58,6 +58,7 @@ var _iframes: float = 0.0
 
 func _ready() -> void:
 	add_to_group(&"debug_state")
+	add_to_group(&"hero")
 
 
 func _physics_process(delta: float) -> void:
@@ -109,11 +110,11 @@ func _slide_to_rest(delta: float) -> void:
 	velocity.z = move_toward(velocity.z, 0.0, HURT_FRICTION * delta)
 
 
-## Same contract as every damageable thing (see Enemy.take_hit): damage, push direction, knockback, launch.
+## Same contract as every damageable thing (see TrainingDummy.take_hit): damage, push direction, knockback, launch.
 func take_hit(damage: int, direction: Vector3, knockback: float, launch: float) -> void:
 	if state == State.DEAD or _iframes > 0.0:
 		return
-	health = maxi(0, health - damage)
+	health = clampi(health - damage, 0, MAX_HEALTH)
 	health_changed.emit(health, MAX_HEALTH)
 	_cancel_attack()
 	velocity.x = direction.x * knockback
@@ -257,5 +258,5 @@ func get_debug_state() -> Dictionary:
 	return {
 		"x": position.x, "y": position.y, "z": position.z, "vy": velocity.y,
 		"on_floor": is_on_floor(), "facing": facing,
-		"state": State.keys()[state], "combo_index": combo_index,
+		"state": State.keys()[state], "combo_index": combo_index, "health": health,
 	}
