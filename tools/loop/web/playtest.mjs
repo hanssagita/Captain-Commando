@@ -54,7 +54,9 @@ function validatePlan(plan) {
       throw new Error(`step ${i + 1}: expect needs [{path, op, value}]`);
     }
   }
-  return { viewport: plan.viewport ?? [1280, 720], touch: plan.touch === true, minFps: plan.minFps ?? 0, steps: plan.steps };
+  const query = plan.query ?? '';
+  if (typeof query !== 'string' || !/^[A-Za-z0-9_=&]*$/.test(query)) throw new Error('plan query: letters, digits, _ = & only');
+  return { viewport: plan.viewport ?? [1280, 720], touch: plan.touch === true, minFps: plan.minFps ?? 0, query, steps: plan.steps };
 }
 
 const readPath = (state, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), state);
@@ -176,7 +178,10 @@ async function main() {
   }, 1000);
   try {
     const t0 = Date.now();
-    await page.goto(args.url, { waitUntil: 'domcontentloaded' });
+    const target = new URL(args.url);
+    if (plan.query) target.search = plan.query;
+    report.url = target.href;
+    await page.goto(target.href, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.__cc_state && window.__cc_state.ready === true, null,
       { timeout: Number(args['boot-timeout-ms']) }).catch(() => {
       throw new Error('game never reported ready: is this a DEBUG export with the DebugBridge autoload?');

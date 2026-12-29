@@ -15,8 +15,9 @@ Exit 0 = plan finished, no console/page/network errors, no blank capture. 1 = fa
 
 ## Plan format
 ```json
-{"viewport": [1280, 720], "touch": false, "minFps": 0, "steps": [ ... ]}
+{"viewport": [1280, 720], "touch": false, "minFps": 0, "query": "stage_start=4", "steps": [ ... ]}
 ```
+`query` (optional) is appended to the game URL; letters, digits, `_ = &` only; anything else is a setup error (exit 2). The debug-only `stage_start=N` skips ahead (see `.ai-context/features/stage-flow.md`). `report.json` records the final URL.
 | Step | Meaning |
 |---|---|
 | `{"focus": true}` | click the canvas so it gets keyboard focus (keyboard plans need it) |

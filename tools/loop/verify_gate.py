@@ -93,8 +93,18 @@ def harness_steps(gate: Gate) -> list[Callable[[], StepResult]]:
         return StepResult("selftest_playtest_rejects_bad_plan", ok, done.seconds,
                           "" if ok else f"expected exit 2, got {done.code}", rel(done.log))
 
+    def query_must_fail() -> StepResult:
+        plan = gate.evidence / "selftest_bad_query_plan.json"  # written here, not a fixture
+        plan.write_text(json.dumps({"query": "a=b;c", "steps": [{"wait": 10}]}), encoding="utf-8")
+        done = run([gate.tc.node, str(config.LOOP_DIR / "web" / "playtest.mjs"), "--url", "http://127.0.0.1:9/index.html",
+                    "--plan", str(plan), "--out", str(gate.evidence / "selftest_bad_query")],
+                   gate.evidence / "selftest_bad_query.log", 60, cwd=config.LOOP_DIR / "web")
+        ok = done.code == EXIT_SETUP
+        return StepResult("selftest_playtest_rejects_bad_query", ok, done.seconds,
+                          "" if ok else f"expected exit 2, got {done.code}", rel(done.log))
+
     return [gate.godot_version, gate.godot_import, runner_must_fail, compile_must_fail, asset_must_fail,
-            plan_must_fail, gate.compile_check, lambda: gate.godot_tests("unit"), lambda: gate.godot_tests("asset")]
+            plan_must_fail, query_must_fail, gate.compile_check, lambda: gate.godot_tests("unit"), lambda: gate.godot_tests("asset")]
 
 
 def main() -> int:

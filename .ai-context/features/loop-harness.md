@@ -1,5 +1,5 @@
 # Feature: Loop harness (AI development flow)
-<!-- Last updated: 2026-12-29 -->
+<!-- Last updated: 2026-12-29 (plan query option) -->
 
 ## Where it lives
 - Contract: `LOOP.md`; manual: `AGENTS.md`; skills: `.claude/skills/loop-engineering`, `.claude/skills/game-feature-flow`
@@ -24,6 +24,7 @@
 - Python output is line-buffered (`sys.stdout.reconfigure`) so progress shows when piped.
 - The diff budget counts from the loop's `base_sha`, excludes binaries, `.import`, `.uid`, `*.md`, `.ai-context/`, `docs/`.
 - Web plans (2026-12-29, T14b): `smoke.json` and `touch.json` walk to the first screen lock (`Stage.locked == true`), wait for `Enemy_1.x` to come close, hit it, and assert `Enemy_1.health < 60` (the old `Oni.health < 200` probe, same meaning). `touch.json` also asserts `Hero.health > 0` so its hit capture is not a death screen. Enemies are named `Enemy_<n>` by the StageManager (unique per run), so plans can address them. No loop primitive exists: press once per step, space presses with `wait`, use generous `timeoutMs` (the browser runs at ~5 fps, about 0.7x game speed).
+- Plan `query` (optional string, appended to the game URL, e.g. `stage_start=4` to skip to the last fight): only `[A-Za-z0-9_=&]`; anything else is `[SETUP]` exit 2, proven by the harness-tier self-test `selftest_playtest_rejects_bad_query` (the plan is written into the evidence dir at run time, no fixture touched). `report.json` `url` includes the query.
 - Gate gotcha: a `build/` folder without `.gdignore` made Godot import every evidence PNG and ship it in the pck (27 MB). `export_presets.cfg` now excludes `build/*` (see web-export.md); the diff budget counts file deletions, so removing a 40-line scene costs 40.
 
 ## Related decisions
