@@ -42,6 +42,10 @@ var _hitstop_active: bool = false
 @onready var _hitbox_shape: CollisionShape3D = $Hitbox/HitboxShape
 
 
+func _ready() -> void:
+	add_to_group(&"debug_state")
+
+
 func _physics_process(delta: float) -> void:
 	var attack_down: bool = _attack_down()
 	var attack_just_pressed: bool = attack_down and not _attack_was_down
@@ -186,3 +190,12 @@ func _attack_down() -> bool:
 	if Input.is_physical_key_pressed(KEY_J) or Input.is_physical_key_pressed(KEY_X):
 		return true
 	return touch_controls != null and touch_controls.attack_pressed
+
+
+## Snapshot for DebugBridge (automated playtests); read-only.
+func get_debug_state() -> Dictionary:
+	return {
+		"x": position.x, "y": position.y, "z": position.z, "vy": velocity.y,
+		"on_floor": is_on_floor(), "facing": facing,
+		"state": State.keys()[state], "combo_index": combo_index,
+	}

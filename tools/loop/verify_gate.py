@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Objective verification gate (the Checker). Exit 0 = PASS, 1 = FAIL, 2 = harness/setup error.
+
+  python tools/loop/verify_gate.py --tier fast|code|asset|web|full|harness [--loop L1] [--budget N]
+                                   [--base REF] [--keep-going] [--json]
+
+Tiers (each includes only what it lists; see LOOP.md):
+  fast     compile check + unit tests                      (~5 s, inner loop / Stop hook)
+  code     version, import, compile, unit tests, smoke boot (+ diff budget with --loop/--budget)
+  asset    import, Blender spec validation, previews + contact sheet, Godot asset tests
+  web      import, debug + release web export, artifact checks, browser playtests
+  full     code + asset + web
+  harness  selftest: proves every checker can FAIL (broken test, broken script, bad asset spec,
+           bad playtest plan) and then that the real suites pass
+
+Every run writes logs and summary.json to build/evidence/<timestamp>-<tier>/ and updates
+build/evidence/latest.json. Never edit a test or spec just to make this gate pass.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+from typing import Callable
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from looplib import config  # noqa: E402
+from looplib.gates import Gate  # noqa: E402
+from looplib.proc import StepResult, rel, run  # noqa: E402
+
+TIERS = ("fast", "code", "asset", "web", "full", "harness")
+EXIT_PASS, EXIT_FAIL, EXIT_SETUP = 0, 1, 2
+
+
+def plan_steps(gate: Gate, tier: str) -> list[Callable[[], StepResult]]:
+    web_plans = gate.tc.raw["web"]["plans"]
+    code = [gate.godot_version, gate.godot_import, gate.compile_check,
+            lambda: gate.godot_tests("unit"), gate.smoke_boot]
+    asset = [gate.godot_import]
+    for spec in gate.specs():
+        asset += [lambda s=spec: gate.blender_validate(s), lambda s=spec: gate.previews(s)]
+    asset.append(lambda: gate.godot_tests("asset"))
+    web = [gate.godot_import, lambda: gate.export(debug=True), lambda: gate.export(debug=False), gate.web_artifacts]
+    web += [lambda p=plan: gate.playtest(p) for plan in web_plans]
+    if tier == "fast":
+        return [gate.compile_check, lambda: gate.godot_tests("unit")]
+    if tier == "code":
+        return code
+    if tier == "asset":
+        return asset
+    if tier == "web":
+        return web
+    if tier == "full":
+        return code + asset[1:] + web[1:]
+    return harness_steps(gate)
+
+
+def harness_steps(gate: Gate) -> list[Callable[[], StepResult]]:
+    """Maker-checker sanity: a checker that cannot fail proves nothing."""
+    fixtures = config.LOOP_DIR / "fixtures"
+
+    def runner_must_fail() -> StepResult:
+        step = gate.godot_tests("selftest", expect_code=1)
+        want = 4
+        ok = step.ok and step.data.get("failed") == want and step.data.get("passed") == 1
+        return StepResult("selftest_runner_catches_failures", ok, step.seconds,
+                          "" if ok else f"expected exit 1 with {want} failed + 1 passed, got {step.data} {step.detail}", step.log)
+
+    def compile_must_fail() -> StepResult:
+        target = config.ROOT / "tests" / "_selftest_broken.gd"
+        target.write_text('extends Node\nfunc f() -> void:\n\tvar x: int = "not an int"\n', encoding="utf-8")
+        try:
+            step = gate.compile_check(["res://tests/_selftest_broken.gd"])
+        finally:
+            target.unlink(missing_ok=True)
+        return StepResult("selftest_compile_catches_parse_error", not step.ok, step.seconds,
+                          "" if not step.ok else "compile check passed a broken script", step.log)
+
+    def asset_must_fail() -> StepResult:
+        step = gate.blender_validate(fixtures / "impossible_spec.json")
+        return StepResult("selftest_asset_gate_rejects_bad_spec", not step.ok, step.seconds,
+                          "" if not step.ok else "Blender validator passed an impossible spec", step.log)
+
+    def plan_must_fail() -> StepResult:
+        done = run([gate.tc.node, str(config.LOOP_DIR / "web" / "playtest.mjs"), "--url", "http://127.0.0.1:9/index.html",
+                    "--plan", str(fixtures / "bad_plan.json"), "--out", str(gate.evidence / "selftest_bad_plan")],
+                   gate.evidence / "selftest_bad_plan.log", 60, cwd=config.LOOP_DIR / "web")
+        ok = done.code == EXIT_SETUP
+        return StepResult("selftest_playtest_rejects_bad_plan", ok, done.seconds,
+                          "" if ok else f"expected exit 2, got {done.code}", rel(done.log))
+
+    return [gate.godot_version, gate.godot_import, runner_must_fail, compile_must_fail, asset_must_fail,
+            plan_must_fail, gate.compile_check, lambda: gate.godot_tests("unit"), lambda: gate.godot_tests("asset")]
+
+
+def main() -> int:
+    # UTF-8 (test messages contain ±, →) and live progress when piped (hooks, CI)
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--tier", choices=TIERS, default="code")
+    parser.add_argument("--loop", help="loop id from toolchain.json (sets budget + action surface)")
+    parser.add_argument("--budget", type=int, help="max changed lines (overrides the loop's budget)")
+    parser.add_argument("--base", default="HEAD", help="git ref the diff budget counts from")
+    parser.add_argument("--keep-going", action="store_true", help="run every step even after a failure")
+    parser.add_argument("--json", action="store_true", help="print summary JSON instead of text")
+    args = parser.parse_args()
+    try:
+        tc = config.load()
+        loop_cfg = tc.loop(args.loop) if args.loop else None
+    except config.SetupError as exc:
+        print(f"[SETUP] {exc}")
+        return EXIT_SETUP
+
+    evidence = config.EVIDENCE_DIR / f"{datetime.now():%Y%m%d-%H%M%S}-{args.tier}"
+    evidence.mkdir(parents=True, exist_ok=True)
+    gate = Gate(tc, evidence)
+    steps = plan_steps(gate, args.tier)
+    budget = args.budget or (loop_cfg or {}).get("budget")
+    if budget:
+        steps.append(lambda: gate.diff_budget(budget, args.base, (loop_cfg or {}).get("paths")))
+
+    results: list[StepResult] = []
+    start = time.monotonic()
+    for step in steps:
+        result = step()
+        results.append(result)
+        if not args.json:
+            mark = "PASS" if result.ok else "FAIL"
+            print(f"[{mark}] {result.name} ({result.seconds:.1f}s){'  ' + result.log if result.log and not result.ok else ''}")
+            if not result.ok and result.detail:
+                print("       " + result.detail.replace("\n", "\n       "))
+        if not result.ok and not args.keep_going:
+            break
+    passed = all(r.ok for r in results) and len(results) == len(steps)
+    summary = {"schema": "cc-gate/1", "tier": args.tier, "loop": args.loop, "passed": passed,
+               "seconds": round(time.monotonic() - start, 1), "evidence": rel(evidence),
+               "timestamp": datetime.now().isoformat(timespec="seconds"), "steps": [r.as_dict() for r in results]}
+    (evidence / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    (config.EVIDENCE_DIR / "latest.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    if args.json:
+        print(json.dumps(summary, indent=2))
+    else:
+        print(f"GATE {'PASS' if passed else 'FAIL'} tier={args.tier} ({summary['seconds']}s) evidence={summary['evidence']}")
+    return EXIT_PASS if passed else EXIT_FAIL
+
+
+if __name__ == "__main__":
+    sys.exit(main())

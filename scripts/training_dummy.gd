@@ -28,6 +28,7 @@ var _overlay: StandardMaterial3D
 
 
 func _ready() -> void:
+	add_to_group(&"debug_state")
 	_home = global_position
 	_overlay = StandardMaterial3D.new()
 	_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -94,3 +95,8 @@ func _update_label() -> void:
 		_label.text = "K.O."
 	else:
 		_label.text = "HP %d/%d\nCOMBO x%d" % [health, MAX_HEALTH, combo]
+
+
+## Snapshot for DebugBridge (automated playtests); read-only.
+func get_debug_state() -> Dictionary:
+	return {"x": position.x, "y": position.y, "health": health, "combo": combo, "ko": health == 0}

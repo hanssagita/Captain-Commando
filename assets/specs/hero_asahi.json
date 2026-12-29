@@ -1,0 +1,22 @@
+{
+  "id": "hero_asahi",
+  "role": "hero",
+  "glb": "assets/characters/hero_asahi.glb",
+  "source": "blender/build_characters.py",
+  "godot_scene": "scenes/hero_asahi.tscn",
+  "max_tris": 7500,
+  "height_m": [2.0, 2.5],
+  "feet_z_tolerance": 0.03,
+  "center_tolerance_m": 0.25,
+  "max_mesh_objects": 80,
+  "max_materials": 16,
+  "max_file_kb": 1024,
+  "required_bones": [],
+  "required_animations": [],
+  "previews": [
+    "blender/previews/asahi_front.png",
+    "blender/previews/asahi_side.png",
+    "blender/previews/asahi_back.png"
+  ],
+  "notes": "Budgets set from the 2026-12-29 baseline (7118 tris, 73 meshes, 12 materials). M2b adds required_bones and required_animations (idle, walk, punch_1..3, jump, hurt)."
+}
