@@ -69,3 +69,62 @@ func test_enemies_spawn_off_screen_with_unique_names() -> bool:
 		assert_false(names.has(String(enemy.name)), "unique name %s" % enemy.name)
 		names.append(String(enemy.name))
 	return true
+
+
+func _kill_all() -> void:
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		enemy.take_hit(9999, Vector3.RIGHT, 0.0, 0.0)
+
+
+func test_delayed_spawn_keeps_the_lock_until_defeated() -> bool:
+	stage.encounters = [{"lock_x": LOCK_X, "spawns": [
+		{"scene": ENEMY_SCENE, "side": 1}, {"scene": ENEMY_SCENE, "side": -1, "delay": 1.0}]}]
+	hero.position.x = LOCK_X + 0.5
+	await wait_until(func() -> bool: return stage.alive == 1, 30)
+	_kill_all()
+	await physics_frames(20)
+	assert_eq(stage.alive, 0, "first enemy defeated")
+	assert_true(stage.locked, "still locked: the delayed spawn is pending")
+	await wait_until(func() -> bool: return stage.alive == 1, 90)
+	assert_eq(stage.alive, 1, "delayed enemy arrived")
+	_kill_all()
+	await physics_frames(2)
+	assert_false(stage.locked, "unlocked once the last enemy fell")
+	return true
+
+
+func test_defeating_everyone_unlocks_and_signals() -> bool:
+	var cleared: Array[int] = []
+	stage.encounter_cleared.connect(func(index: int) -> void: cleared.append(index))
+	hero.position.x = LOCK_X + 0.5
+	await wait_until(func() -> bool: return stage.alive == 2, 30)
+	_kill_all()
+	await physics_frames(2)
+	assert_false(stage.locked, "unlocked")
+	assert_eq(cleared, [0], "encounter_cleared(0) emitted once")
+	assert_eq(camera.max_x, INF, "camera released")
+	assert_eq(hero.x_max, INF, "hero released")
+	assert_eq(stage.encounter, 1, "next encounter armed")
+	return true
+
+
+func test_unlock_restores_the_previous_limits() -> bool:
+	camera.max_x = 80.0
+	hero.x_min = -5.0
+	hero.position.x = LOCK_X + 0.5
+	await wait_until(func() -> bool: return stage.alive == 2, 30)
+	_kill_all()
+	await physics_frames(2)
+	assert_eq(camera.max_x, 80.0, "camera limit restored, not reset")
+	assert_eq(hero.x_min, -5.0, "hero limit restored, not reset")
+	return true
+
+
+func test_enemy_lost_off_the_world_still_clears_the_encounter() -> bool:
+	hero.position.x = LOCK_X + 0.5
+	await wait_until(func() -> bool: return stage.alive == 2, 30)
+	for enemy: Node in get_tree().get_nodes_in_group(&"enemies"):
+		(enemy as Node3D).position.y = Enemy.FALL_KILL_Y - 1.0
+	await wait_until(func() -> bool: return not stage.locked, 30)
+	assert_false(stage.locked, "fall-killed enemies count as defeated")
+	return true
