@@ -24,6 +24,7 @@
 - `blender/build_enemies.py` builds every id in `ROSTER` into `assets/characters/enemy_<id>.glb` + `blender/previews/<id>_{front,side,back}.png`; it imports helpers from `build_characters.py` (whose `main()` is now behind `if __name__ == "__main__"`). Each roster entry starts from a clean scene (`read_factory_settings`, `_mat_cache.clear()`).
 - `build_oni(name, skin, skin_dark, skin_light, mane, club, fist_claws)` is parameterised: Blue Oni = blue palette (wide value spread so limbs read), pale periwinkle mane (the near-black navy first tried vanished at small scale; evaluator 7/10), `club=False`, `fist_claws=False`, root scale 0.9 (6422 tris, budget 6500).
 - Karakasa (`build_karakasa`, 3714 tris, 1.94 m tall, ~1.4 m canopy = widest silhouette): convex dome canopy (`dome` scaled to 0.5 high) + ivory rim torus + 8 ribs built as 3 short rods each placed ON the surface (`_dome_point`, lifted 3%) + scalloped rib-tip spheres; cream washi body, protruding eye/iris/slit pupil, red tongue angled off the leg, one thick leg on a deep-toothed geta, root scale 0.85.
+- Kappa (`build_kappa` = `_kappa_legs` + `_kappa_arms` + `_kappa_shell` + `_kappa_head`, 4070 tris, ~1.8 m): frog-squat legs (thigh forward, shin back, big webbed feet), long arms with bent forearm to knee level and webbed hands, dark shell with hexagonal plates and rim scutes that show in profile, outward eyes with dark-green brow wedges, golden beak, conical bowl dish with cyan water. First version (upright tube legs, flat disc dish, short arms) scored 6/10 'duck with a turtle backpack': profile read needs a CROUCH, not just parts.
 - **The game camera sees every model in PROFILE** (wrapper scenes turn the model to face +/-X), so faces must protrude to read: the first Karakasa (conical hat, flush eye) scored 7 and read as a straw hat with no face; the second pass fixed both.
 - Lesson: when a new asset is a few triangles over its own budget, remove detail from the model; never raise the budget (a hook/classifier blocks loosening, and LOOP.md forbids it).
 
@@ -36,6 +37,8 @@
 - Asahi: ponytail not readable as a separate shape; haori reads royal blue, close in value to the hakama.
 - Oni: mane renders grey not white (brief says white); chest/belly seams; club near-black.
 - Previews crop horn/hair tops in the front view (camera framing).
+
+- Enemy roster, asset-evaluator 2026-12-29: Blue Oni 7, Karakasa 7 (before its rebuild; domed canopy fixed the hat read), Kappa 7 (after rebuild; first version 6 = fail). Open cosmetic notes for the HUMAN art gate: Kappa hands have no readable webbing, torn-looking elbow seam, thin claw spike, noisy rim scutes, leftover head spikes, beak reads duck-like from the front, limbs close in value to torso; Blue Oni silhouette differs from the red Oni mainly by hue and the missing club.
 
 ## Conventions / gotchas
 - Blender: Z up, characters face -Y, feet at z = 0 → glTF/Godot: Y up, facing +Z. The wrapper scenes rotate `Visual/Model` 90° so the model faces +X/-X (side view).
