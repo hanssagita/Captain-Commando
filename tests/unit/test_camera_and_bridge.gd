@@ -47,7 +47,8 @@ func test_debug_bridge_snapshot_lists_providers() -> bool:
 func test_debug_bridge_publishes_the_oni_state_global() -> bool:
 	var script: String = DebugBridge.publish_script("{\"ready\": true}")
 	assert_true(script.contains("window.__oni_state = {\"ready\": true}"), "publishes window.__oni_state")
-	assert_true(script.contains("window.__cc_state = window.__oni_state"), "legacy alias until the runner is switched")
+	assert_false(script.contains("__cc"), "no legacy global in the publish script")
+	assert_false(DebugBridge.init_script().contains("__cc"), "no legacy global at init")
 	assert_true(DebugBridge.init_script().contains("window.__oni_state = {ready: false}"), "init publishes ready:false")
 	assert_true(DebugBridge.init_script().contains("walk('', window.__oni_state)"), "flat reader reads the new global")
 	return true

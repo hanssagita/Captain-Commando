@@ -23,11 +23,10 @@ func _ready() -> void:
 		JavaScriptBridge.eval(init_script(), true)
 
 
-## JS run once at boot: the state global (plus its legacy alias) and the flat reader.
+## JS run once at boot: the state global and the flat reader.
 static func init_script() -> String:
 	return """
 			window.__oni_state = {ready: false};
-			window.__cc_state = window.__oni_state;
 			window.render_game_to_text = function () {
 				const flat = {};
 				const walk = (prefix, value) => {
@@ -43,7 +42,7 @@ static func init_script() -> String:
 
 ## JS that publishes one snapshot (`json` is the snapshot as JSON text).
 static func publish_script(json: String) -> String:
-	return "window.__oni_state = %s; window.__cc_state = window.__oni_state;" % json
+	return "window.__oni_state = %s;" % json
 
 
 func _process(_delta: float) -> void:
