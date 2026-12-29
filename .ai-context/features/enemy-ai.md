@@ -1,11 +1,14 @@
 # Feature: Stage enemies (Enemy + EnemyStats)
-<!-- Last updated: 2026-12-29 (skeleton) -->
+<!-- Last updated: 2026-12-29 (approach) -->
 
 ## Where it lives
 - Script: `scripts/enemy.gd` (`class_name Enemy`, CharacterBody3D), numbers in `scripts/enemy_stats.gd` (`EnemyStats` Resource)
 - Per-type data: `scripts/stats/<kind>.tres` (kept under `scripts/` because L1's action surface has no `resources/`)
 - Base scene: `scenes/enemy.tscn` (capsule, Hurtbox layer 4, empty `Visual`, group `enemies`); wrappers per monster inherit it (T10)
-- Tests: `tests/unit/test_enemy_ai.gd`
+- Tests: `tests/unit/test_enemy_ai.gd` (stats setup, approach distance + facing, stops beside hero, debug state)
+
+## Key flows
+- `APPROACH`: finds the node in group `hero` (cached, re-resolved if freed), faces it (`facing` -1/+1, `Visual` yaw 0 or PI), walks X until `STOP_DISTANCE_X` (1.1 m) and aligns Z within `Z_TOLERANCE`, at `stats.move_speed`. Z is clamped to `Hero.LANE_HALF_DEPTH`.
 
 ## Conventions / gotchas
 - Same `take_hit(damage, direction, knockback, launch)` contract as Hero and TrainingDummy (added in later tickets).
