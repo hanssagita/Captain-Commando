@@ -1,5 +1,5 @@
 # Feature: Character asset pipeline (Blender → GLB → Godot)
-<!-- Last updated: 2026-12-29 -->
+<!-- Last updated: 2026-12-29 (merge by material) -->
 
 ## Where it lives
 - Build script: `blender/build_characters.py` (Asahi + Oni Grunt from primitives, Workbench preview renders)
@@ -17,8 +17,18 @@
 ## Baseline (2026-12-29, measured)
 | Asset | Tris | Mesh objects | Materials | Height (m) | GLB KB |
 |---|---|---|---|---|---|
-| hero_asahi | 7118 | 73 | 12 | 2.29 | 370 |
-| enemy_oni | 6710 | 84 | 13 | 2.30 | 320 |
+| hero_asahi | 7118 | 12 (was 73) | 12 | 2.29 | 343 |
+| enemy_oni | 6710 | 13 (was 84) | 13 | 2.30 | 281 |
+
+## Draw-call budget (stage slice)
+- `merge_by_material(builder)` in `blender/build_characters.py` joins every part that shares a material before export, so a character is one mesh object per material (hero 12, oni 13), not 73-84. Triangles are unchanged (7118 / 6710). Call it on EVERY new character before `export_glb`.
+- Specs `max_mesh_objects` is now 16 for both existing characters; new enemies use <= 20. Tightening is allowed, loosening is not (LOOP.md section 3).
+- Why: the stage shows up to 4 enemies + the hero at once; unmerged that is ~400 draw calls on mobile web.
+
+## Open art notes (asset-evaluator 8/10 each, 2026-12-29, pre-existing)
+- Asahi: ponytail not readable as a separate shape; haori reads royal blue, close in value to the hakama.
+- Oni: mane renders grey not white (brief says white); chest/belly seams; club near-black.
+- Previews crop horn/hair tops in the front view (camera framing).
 
 ## Conventions / gotchas
 - Blender: Z up, characters face -Y, feet at z = 0 → glTF/Godot: Y up, facing +Z. The wrapper scenes rotate `Visual/Model` 90° so the model faces +X/-X (side view).

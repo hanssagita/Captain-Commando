@@ -321,6 +321,26 @@ def build_oni():
     return b
 
 
+def merge_by_material(builder):
+    """Join parts that share a material: one mesh object (one draw call on web) per material."""
+    groups = {}
+    for part in builder.parts:
+        groups.setdefault(part.data.materials[0].name, []).append(part)
+    merged = []
+    for mat_name, parts in groups.items():
+        bpy.ops.object.select_all(action="DESELECT")
+        for part in parts:
+            part.select_set(True)
+        bpy.context.view_layer.objects.active = parts[0]
+        if len(parts) > 1:
+            bpy.ops.object.join()
+        parts[0].name = f"{builder.name}_{mat_name}"
+        parts[0].data.name = parts[0].name
+        merged.append(parts[0])
+    builder.parts = merged
+    return builder
+
+
 def export_glb(builder, filename):
     bpy.ops.object.select_all(action="DESELECT")
     builder.root.select_set(True)
@@ -388,11 +408,11 @@ def render_view(cam, target, name, cam_loc, look_at=(0, 0, 0.95), lens=50):
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    hero = build_asahi()
+    hero = merge_by_material(build_asahi())
     export_glb(hero, "hero_asahi.glb")
     print("asahi tris:", tri_count(hero))
 
-    oni = build_oni()
+    oni = merge_by_material(build_oni())
     export_glb(oni, "enemy_oni.glb")
     print("oni tris:", tri_count(oni))
 
