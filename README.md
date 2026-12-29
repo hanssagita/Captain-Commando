@@ -37,7 +37,7 @@ Captain Commando/
 ├─ icon.svg
 ├─ scenes/
 │  ├─ main.tscn             # Node3D root: Ground, Sun, Hero, Oni, Camera, WorldEnv, TouchLayer
-│  └─ hero_asahi / enemy_oni / training_dummy .tscn
+│  └─ hero_asahi / enemy_oni / training_oni / training_dummy .tscn
 ├─ scripts/
 │  ├─ hero.gd               # brawler hero: lane move, jump, 3-hit combo, hit-stop (class_name Hero)
 │  ├─ training_dummy.gd     # punching bag: HP, knockback, combo counter, respawn
@@ -65,7 +65,7 @@ main (Node3D)
 ├─ Ground (StaticBody3D)  ── GroundMesh, GroundShape   120x1x60 box, top at y=0
 ├─ Sun (DirectionalLight3D)                             shadows on
 ├─ Hero (hero_asahi.tscn, hero.gd)      ── Shape, Visual/Model (GLB), Hitbox   capsule r=0.4 h=1.8
-├─ Oni (enemy_oni.tscn, training_dummy.gd) ── Shape, Visual/Model (GLB), Hurtbox, Label
+├─ Oni (training_oni.tscn, training_dummy.gd) ── Shape, Visual/Model (GLB), Hurtbox, Label
 ├─ Camera (Camera3D, follow_camera.gd)                  top-level, offset (0, 8, 9)
 ├─ WorldEnv (WorldEnvironment)                          procedural sky
 └─ TouchLayer (CanvasLayer)

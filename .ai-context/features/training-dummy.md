@@ -3,7 +3,7 @@
 
 ## Where it lives
 - Script: `scripts/training_dummy.gd` (`class_name TrainingDummy`)
-- Scenes: `scenes/training_dummy.tscn` (capsule), `scenes/enemy_oni.tscn` (same script + `enemy_oni.glb`); main uses the Oni (node `Oni`, x = 3)
+- Scenes: `scenes/training_dummy.tscn` (capsule), `scenes/training_oni.tscn` (same script + `enemy_oni.glb`; this is what `main.tscn` node `Oni` at x = 3 uses until the stage replaces it). `scenes/enemy_oni.tscn` is now the AI `Enemy` Oni Grunt, see enemy-ai.md
 - Tests: `tests/unit/test_training_dummy.gd`
 
 ## Key flows

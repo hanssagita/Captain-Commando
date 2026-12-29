@@ -2,6 +2,7 @@ extends TestCase
 ## Monster wrapper scenes (scenes/enemy_*.tscn inherit scenes/enemy.tscn): stats, model, feet on the ground.
 
 const MONSTERS: Dictionary = {
+	"res://scenes/enemy_oni.tscn": "Oni Grunt",
 	"res://scenes/enemy_oni_blue.tscn": "Blue Oni",
 	"res://scenes/enemy_karakasa.tscn": "Karakasa",
 	"res://scenes/enemy_kappa.tscn": "Kappa",
