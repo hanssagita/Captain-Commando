@@ -266,3 +266,36 @@ func test_jump_button_also_retries() -> bool:
 	await wait_until(func() -> bool: return reloads.size() > 0, 300)
 	assert_eq(reloads.size(), 1, "JUMP retries")
 	return true
+
+
+func test_parse_stage_start_accepts_only_positive_integers() -> bool:
+	assert_eq(StageManager.parse_stage_start(null), 0, "missing parameter")
+	assert_eq(StageManager.parse_stage_start("2"), 2, "number")
+	assert_eq(StageManager.parse_stage_start("abc"), 0, "garbage")
+	assert_eq(StageManager.parse_stage_start("-1"), 0, "negative")
+	assert_eq(StageManager.parse_stage_start("0"), 0, "zero")
+	assert_eq(StageManager.parse_stage_start(""), 0, "empty")
+	assert_eq(StageManager.parse_stage_start("2abc"), 0, "trailing junk")
+	assert_eq(StageManager.parse_stage_start("99999999999999999999"), 0, "oversized value is rejected")
+	stage.skip_to(StageManager.parse_stage_start("999") - 1)
+	assert_eq(stage.encounter, 2, "a large value clamps to the gate")
+	return true
+
+
+func test_skip_to_moves_hero_and_camera_before_that_encounter() -> bool:
+	stage.skip_to(1)
+	var expected_x: float = FAR_LOCK_X - StageManager.SKIP_LEAD_IN
+	assert_eq(stage.encounter, 1, "encounter armed")
+	assert_eq(hero.position.x, expected_x, "hero placed before the lock")
+	assert_near(camera.global_position.x, expected_x, 0.1, "camera already there")
+	assert_false(stage.locked, "not locked yet: the player still triggers it")
+	return true
+
+
+func test_skip_past_the_last_encounter_lands_at_the_gate() -> bool:
+	stage.skip_to(99)
+	assert_eq(stage.encounter, 2, "all encounters skipped")
+	assert_eq(hero.position.x, StageManager.END_X - StageManager.SKIP_LEAD_IN, "in front of the gate")
+	assert_eq(hero.x_max, StageManager.END_X + StageManager.HERO_END_PAD, "end-zone limits applied")
+	assert_eq(stage.phase, StageManager.Phase.ADVANCE, "ready to reach END")
+	return true

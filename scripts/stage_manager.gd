@@ -13,6 +13,9 @@ const END_X: float = 54.0
 const HERO_END_PAD: float = 3.0
 const CAMERA_END_MARGIN: float = 2.0
 const GO_HIDE_DISTANCE: float = 4.0
+const STAGE_START_MAX_DIGITS: int = 3
+const SKIP_LEAD_IN: float = 3.0
+const STAGE_START_JS: String = "new URLSearchParams(location.search).get('stage_start')"
 const RETRY_DELAY: float = 1.0
 const END_BANNER: String = "STAGE 1 · STILL IN DEVELOPMENT — more coming soon"
 const SPAWN_OFFSET_X: float = 13.0
@@ -58,8 +61,14 @@ var _free_limits: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group(&"debug_state")
-	if hero != null:
-		hero.died.connect(_on_hero_died)
+	if hero == null:
+		return
+	hero.died.connect(_on_hero_died)
+	# Debug-only shortcut for web playtests (ADR 008): never active in release builds.
+	if OS.has_feature("web") and OS.is_debug_build():
+		var start: int = parse_stage_start(JavaScriptBridge.eval(STAGE_START_JS))
+		if start > 0:
+			skip_to(start - 1)
 
 
 func get_debug_state() -> Dictionary:
@@ -82,6 +91,27 @@ func _physics_process(delta: float) -> void:
 	_spawn_due()
 	if spawned == _spawns().size() and alive == 0:
 		_unlock()
+
+
+## "?stage_start=N" (1-based) -> a positive int, else 0 (no skip).
+static func parse_stage_start(raw: Variant) -> int:
+	if raw == null or str(raw).length() > STAGE_START_MAX_DIGITS or not str(raw).is_valid_int():
+		return 0
+	return maxi(0, str(raw).to_int())
+
+
+## Debug shortcut: stand `SKIP_LEAD_IN` m before encounter `index`; past the last one = in front of the gate.
+func skip_to(index: int) -> void:
+	encounter = clampi(index, 0, encounters.size())
+	phase = Phase.WALK
+	var x: float = END_X - SKIP_LEAD_IN
+	if encounter < encounters.size():
+		x = float(encounters[encounter]["lock_x"]) - SKIP_LEAD_IN
+	else:
+		phase = Phase.ADVANCE
+		_apply_end_limits()
+	hero.position.x = x
+	camera.global_position.x = x
 
 
 func _on_hero_died() -> void:
@@ -148,9 +178,13 @@ func _unlock() -> void:
 	hero.x_max = _free_limits["hero_max"]
 	encounter += 1
 	if encounter >= encounters.size():
-		hero.x_max = END_X + HERO_END_PAD
-		camera.max_x = END_X - CAMERA_END_MARGIN
+		_apply_end_limits()
 	encounter_cleared.emit(cleared)
+
+
+func _apply_end_limits() -> void:
+	hero.x_max = END_X + HERO_END_PAD
+	camera.max_x = END_X - CAMERA_END_MARGIN
 
 
 func _spawn_due() -> void:

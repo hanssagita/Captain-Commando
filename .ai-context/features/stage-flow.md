@@ -1,5 +1,5 @@
 # Feature: Stage flow (Lantern Street)
-<!-- Last updated: 2026-12-29 (T12b: GAME_OVER + retry) -->
+<!-- Last updated: 2026-12-29 (T12c: ?stage_start) -->
 
 ## Where it lives
 - Script: `scripts/stage_manager.gd` (`class_name StageManager`, plain Node; exports `hero`, `camera`).
@@ -24,9 +24,13 @@
 - `hero.died` -> phase GAME_OVER (spawning/limits freeze). After `RETRY_DELAY` (1 s) a held/pressed J, X, Space, or touch HIT/JUMP -> `Engine.time_scale = 1.0` then `on_retry` (default `reload_current_scene`).
 - `touch_controls` export must be wired in `main.tscn` (T14). `on_retry` is a Callable so tests never reload the runner scene; it fires once (physics processing stops).
 
+## Debug start (`?stage_start=N`)
+- Only in web + debug builds (`OS.has_feature("web") and OS.is_debug_build()`), read via `JavaScriptBridge`. N is 1-based: N=1..3 stands `SKIP_LEAD_IN` (3 m) before that encounter's lock; N>3 stands before the gate with end-zone limits (phase ADVANCE). Nothing else changes: no invulnerability, no auto-kills.
+- `skip_to(index)` is the testable core; `parse_stage_start(raw)` returns 0 for missing/invalid values. ADR 008 (written in T19) records the decision.
+
 ## Gotchas
 - Spawns are consumed in array order: list them by ascending `delay`.
 - A spawn that fails to load/cast logs `push_error` and is skipped (counts as spawned), so a broken layout still unlocks.
 - Set `position` BEFORE `add_child` (overlapping bodies make one ride the other as a platform).
 - Spawn lanes cycle `LANE_Z` so same-time spawns on one side do not stack.
-- Not done yet (later tickets): `?stage_start` (T12c), HUD, the `Stage` node in `main.tscn` (T14).
+- Not done yet (later tickets): HUD, the `Stage` node in `main.tscn` (T14).
