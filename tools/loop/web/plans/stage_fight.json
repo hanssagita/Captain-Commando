@@ -1,0 +1,25 @@
+{
+  "viewport": [1280, 720],
+  "minFps": 0,
+  "query": "stage_start=1",
+  "steps": [
+    {"focus": true},
+    {"until": {"path": "Hero.on_floor", "op": "==", "value": true}},
+    {"down": "KeyD", "note": "debug skip puts the hero 3 m before the first lock"},
+    {"until": {"path": "Stage.locked", "op": "==", "value": true}, "timeoutMs": 30000},
+    {"up": "KeyD"},
+    {"until": {"path": "Enemy_1.x", "op": "<", "value": 13.5}, "timeoutMs": 40000},
+    {"repeat": {"times": 3, "steps": [{"hold": ["KeyJ", 70]}, {"wait": 400}]}},
+    {"until": {"path": "Enemy_1.health", "op": "<", "value": 60}, "timeoutMs": 20000},
+    {"expect": [{"path": "Stage.phase", "op": "==", "value": "FIGHT"}, {"path": "Stage.alive", "op": "==", "value": 2}, {"path": "Hud.enemy_visible", "op": "==", "value": true}]},
+    {"capture": "01_fight", "note": "locked, a hit landed, both enemies on screen"},
+    {"until": {"path": "Stage.phase", "op": "==", "value": "GAME_OVER"}, "timeoutMs": 90000, "note": "stand still: the Oni win"},
+    {"expect": [{"path": "Hero.state", "op": "==", "value": "DEAD"}, {"path": "Hud.hero_bar", "op": "<=", "value": 0}, {"path": "Stage.locked", "op": "==", "value": true}, {"path": "Hud.prompt_visible", "op": "==", "value": true}]},
+    {"capture": "02_game_over"},
+    {"wait": 2000, "note": "RETRY_DELAY"},
+    {"hold": ["KeyJ", 70]},
+    {"until": {"path": "Stage.phase", "op": "==", "value": "WALK"}, "timeoutMs": 30000, "note": "scene reloaded"},
+    {"expect": [{"path": "Hero.health", "op": ">", "value": 0}, {"path": "Stage.locked", "op": "==", "value": false}, {"path": "Stage.alive", "op": "==", "value": 0}, {"path": "Hud.hero_bar", "op": "==", "value": 1}, {"path": "Hero.x", "op": "<", "value": 8}, {"path": "time_scale", "op": "==", "value": 1}]},
+    {"capture": "03_after_retry"}
+  ]
+}
