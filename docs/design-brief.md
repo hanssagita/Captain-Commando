@@ -37,8 +37,8 @@ Big red oni brawler. Two ivory horns, tusks, yellow slit-pupil eyes, white mane,
 | M1 | Hero greybox: lane move, jump, 3-hit combo, hit-stop, punching bag | Done |
 | M2a | Asahi + Oni Grunt modeled in Blender, exported GLB, shown in Godot | Done |
 | M2b | Rig + animations for Asahi (idle, walk, punch×3, jump, hurt) | Next |
-| M3 | Oni Grunt rig + animations + simple AI (approach, attack, hurt, KO) | |
-| M4 | Outline shader, polish, first stage slice | |
+| M3 | Oni Grunt rig + animations + simple AI (approach, attack, hurt, KO) | AI done (4 enemy kinds, unrigged, ADR 009); rigs + animations still open |
+| M4 | Outline shader, polish, first stage slice | Stage slice done (Lantern Street, `docs/features/lantern-street.md`); outline shader + polish open; awaits human art and play-test approval |
 | M5 | More heroes / enemies / stages, co-op, web release | |
 
 ## Open decisions

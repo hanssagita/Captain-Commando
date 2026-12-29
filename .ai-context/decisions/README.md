@@ -32,3 +32,6 @@ Naming: `NNN-<kebab-slug>.md`, 3-digit, incrementing. Append-only; supersede ins
 | 005 | Loop harness lives in `tools/loop/`, stdlib Python + local Playwright |
 | 006 | DebugBridge state protocol for playtests and agents |
 | 007 | Maker-checker split: tiered gate, evaluator agents, human gates for art |
+| 008 | Debug-only `?stage_start=N` skip (web debug builds) |
+| 009 | Enemies use procedural poses, not rigs, until M3 |
+| 010 | Physics layers and group-based attack slots |
